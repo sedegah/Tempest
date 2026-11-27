@@ -1417,7 +1417,6 @@
       <nav class="nav" aria-label="Main">
         <a href="{% url 'features' %}" {% if request.resolver_match.url_name == 'features' %}class="on" aria-current="page"{% endif %}>Features</a>
         <a href="{% url 'how_it_works' %}" {% if request.resolver_match.url_name == 'how_it_works' %}class="on" aria-current="page"{% endif %}>How it works</a>
-        <a href="{% url 'tech_stack' %}" {% if request.resolver_match.url_name == 'tech_stack' %}class="on" aria-current="page"{% endif %}>Tech stack</a>
         <a href="{% url 'documentation' %}" {% if request.resolver_match.url_name == 'documentation' %}class="on" aria-current="page"{% endif %}>Docs</a>
       </nav>
 
@@ -1442,7 +1441,6 @@
         <div>
           <h4>Product</h4>
           <a href="{% url 'features' %}">Features</a>
-          <a href="{% url 'tech_stack' %}">Tech stack</a>
           <a href="{% url 'how_it_works' %}">How it works</a>
         </div>
         <div>
