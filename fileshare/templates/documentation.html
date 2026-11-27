@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Developer Documentation | Tempest{% endblock %}
-{% block description %}Deploy, configure and extend Tempest: Django, Cloudflare R2, D1, Fernet encryption and Celery.{% endblock %}
+{% block title %}Help &amp; Documentation | Tempest{% endblock %}
+{% block description %}How to send and receive files with Tempest: expiry, download limits, encryption, passwords and what happens when a link dies.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -20,6 +20,22 @@
     scroll-margin-top: 24px;
   }
 
+  .doc ol,
+  .doc ul {
+    margin: 10px 0 14px 22px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+
+  .doc li {
+    margin-bottom: 6px;
+  }
+
+  .doc li strong {
+    color: var(--ink);
+  }
+
   @media (max-width: 900px) {
     .doc-split {
       grid-template-columns: 1fr;
@@ -34,89 +50,73 @@
 
 {% block content %}
 <div class="wrap pg" style="padding-bottom:24px">
-  <p class="eyebrow bolt">Documentation</p>
-  <h1>Build on<span class="l2">Tempest.</span></h1>
-  <p class="lead">Deploy your own instance, understand the pipeline, then extend it.</p>
+  <p class="eyebrow bolt">Help centre</p>
+  <h1>Everything you<span class="l2">need to know.</span></h1>
+  <p class="lead">How sending, receiving and losing a Tempest link actually works.</p>
 </div>
 
 <section class="no-line" style="padding-top:0">
   <div class="wrap doc-split">
     <aside class="side">
-      <nav class="side-nav" aria-label="Documentation sections">
+      <nav class="side-nav" aria-label="Help topics">
         <h4>On this page</h4>
-        <a href="#introduction">Introduction</a>
-        <a href="#getting-started">Getting started</a>
-        <a href="#configuration">Configuration</a>
-        <a href="#encryption">Encryption layer</a>
-        <a href="#storage">Storage (R2)</a>
-        <a href="#self-destruct">Self-destruction</a>
-        <a href="#endpoints">HTTP endpoints</a>
+        <a href="#sending">Sending a file</a>
+        <a href="#receiving">Receiving a file</a>
+        <a href="#expiry">Expiry and limits</a>
+        <a href="#protection">Encryption and passwords</a>
+        <a href="#deletion">What deletion means</a>
+        <a href="#limits">File size and types</a>
+        <a href="#troubleshooting">If something goes wrong</a>
+        <a href="#contact">Get help</a>
       </nav>
-      <a class="btn sm" href="{% url 'api_reference' %}">API reference</a>
+      <a class="btn sm" href="{% url 'upload' %}">Upload a file</a>
     </aside>
 
     <article class="paper doc">
-      <h2 id="introduction">Introduction</h2>
-      <p>Tempest is an open-source, ephemeral file-sharing platform built for privacy and a minimal footprint. Django serves the application, Cloudflare R2 stores objects, and Celery purges anything whose time is up. Every link is a ticking clock.</p>
+      <h2 id="sending">Sending a file</h2>
+      <p>No account, no sign-up. Open the upload page, pick your file and choose how long the link should live and how many times it can be downloaded. You can add encryption or a password before you send it.</p>
+      <ol>
+        <li><strong>Choose the file.</strong> Drag it onto the page or browse. You can select several files at once — they arrive as a single archive.</li>
+        <li><strong>Set the rules.</strong> Pick an expiry from 10 minutes to 7 days, and a download limit from 1 to 100.</li>
+        <li><strong>Add protection.</strong> Turn on encryption, set a password, or both.</li>
+        <li><strong>Share the link.</strong> Copy it from the next page and send it however you like.</li>
+      </ol>
+      <p>Tempest does not keep a dashboard or a history. The link you copy is the only way back to the file.</p>
 
-      <h2 id="getting-started">Getting started</h2>
-      <p>You need Python 3.10+ and, for production, a Cloudflare account with R2 enabled.</p>
-      <pre class="code">git clone https://github.com/sedegah/Tempest
-cd Tempest
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver</pre>
-      <p>Without R2 credentials the app falls back to local storage, so you can develop offline. Set <code>USE_S3=False</code> to force it.</p>
+      <h2 id="receiving">Receiving a file</h2>
+      <p>Open the link the sender gave you and press <strong>Download now</strong>. If the file has a password, you will be asked for it first. Each completed download counts against the sender’s limit.</p>
+      <p>The download page shows what is left: when the link expires and how many downloads have been used. Once either limit is reached, the link stops working.</p>
 
-      <h2 id="configuration">Configuration</h2>
-      <p>Settings are read from environment variables (a local <code>.env</code> is loaded with python-dotenv).</p>
-      <pre class="code">SECRET_KEY=...                 # rotate this in production
-DEBUG=False
-USE_S3=True                    # use Cloudflare R2 instead of local disk
-CLOUDFLARE_R2_ACCOUNT_ID=...
-CLOUDFLARE_R2_ACCESS_KEY_ID=...
-CLOUDFLARE_R2_SECRET_ACCESS_KEY=...
-CLOUDFLARE_R2_STORAGE_BUCKET_NAME=tempest-fileshare
-REDIS_URL=redis://...          # cache; omit for local memory cache
-FILES_ENCRYPTION_KEY=...       # Fernet key used when a file has no key of its own</pre>
-      <p>Rotate any credential that has ever been committed to a repository before deploying.</p>
+      <h2 id="expiry">Expiry and download limits</h2>
+      <p>Every link has two independent limits, whichever arrives first:</p>
+      <ul>
+        <li><strong>Time.</strong> The link dies at the expiry the sender chose — 10 minutes, 1 hour, 5 hours, 24 hours, 3 days or 7 days.</li>
+        <li><strong>Downloads.</strong> The link dies after 1 to 100 completed downloads.</li>
+      </ul>
+      <p>Nothing can extend a link. If it has expired, the sender has to upload the file again.</p>
 
-      <h2 id="encryption">Encryption layer</h2>
-      <p>Encryption is optional per upload. Each encrypted file gets a fresh Fernet key, which is stored alongside the file record so the download view can decrypt on the fly:</p>
-      <pre class="code">from cryptography.fernet import Fernet
+      <h2 id="protection">Encryption and passwords</h2>
+      <p>Encryption is on by default; the sender can switch it off before uploading. When enabled, the file is stored in a form that cannot be read without its key, and is only decrypted while it is being delivered.</p>
+      <p>A password adds a second lock. Tempest gives the recipient three attempts. After the third wrong password the file is destroyed immediately, so brute-forcing it is pointless.</p>
 
-key = Fernet.generate_key()
-token = Fernet(key).encrypt(file_bytes)
-plain = Fernet(key).decrypt(token)</pre>
-      <p>Fernet provides authenticated encryption, so tampered ciphertext fails to decrypt rather than returning corrupt bytes. Passwords are separate: they are hashed with Werkzeug and checked before the file is served.</p>
+      <h2 id="deletion">What deletion means</h2>
+      <p>When a link expires or reaches its limit, the file is removed from storage and its record is deleted. There are no backups and no recovery. This is the whole point of Tempest.</p>
+      <p>Deletion also happens if a password is entered incorrectly three times.</p>
 
-      <h2 id="storage">Storage (R2)</h2>
-      <p>Objects are written through <code>fileshare.storage.CloudflareR2Storage</code>, an S3-compatible backend. R2 charges no egress, which keeps downloads cheap. The bucket is private; files are streamed by Django after the token, expiry, quota and password checks pass.</p>
+      <h2 id="limits">File size and types</h2>
+      <p>An upload can be up to 100 MB in total, across one or several files. Executable files are blocked for safety: .exe, .bat, .sh, .bin, .cmd and .msi.</p>
 
-      <h2 id="self-destruct">Self-destruction</h2>
-      <p>A file dies through two independent paths: the expiry timestamp, and the download quota. Celery beat runs <code>delete_expired_files</code> every five minutes to remove expired objects and their records. Exceeding the quota invalidates the link immediately (410 Gone).</p>
-      <pre class="code"><b>@shared_task</b>
-def delete_expired_files():
-    # remove storage objects, then delete database rows
-    return "DELETED"</pre>
+      <h2 id="troubleshooting">If something goes wrong</h2>
+      <ul>
+        <li><strong>“This link is dead.”</strong> The file expired, hit its download limit, or was locked after failed passwords. Ask the sender for a new upload.</li>
+        <li><strong>“Processing…”</strong> Large files take a few seconds to encrypt and store. The page refreshes itself; if not, refresh it once more.</li>
+        <li><strong>A password is rejected.</strong> Check capitals and spacing. Remember that three failures destroy the file, so ask the sender to confirm the password before guessing again.</li>
+        <li><strong>An upload fails.</strong> Check that the total is under 100 MB, that the file type is allowed, and that your connection stayed up.</li>
+        <li><strong>“Too many requests.”</strong> The service is rate limiting repeated attempts. Wait a minute or two and try again.</li>
+      </ul>
 
-      <h2 id="endpoints">HTTP endpoints</h2>
-      <p>The application is form-first rather than API-first, but every page maps to a plain URL you can call:</p>
-      <table class="tbl">
-        <thead>
-          <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>POST</td><td><code>/upload/</code></td><td>Multipart upload, redirects to the generated link.</td></tr>
-          <tr><td>GET</td><td><code>/download/&lt;token&gt;/&lt;uuid&gt;/</code></td><td>Recipient landing page and password challenge.</td></tr>
-          <tr><td>GET</td><td><code>/perform-download/&lt;token&gt;/&lt;uuid&gt;/</code></td><td>Streams and counts one download.</td></tr>
-          <tr><td>GET</td><td><code>/status-api/&lt;token&gt;/&lt;uuid&gt;/</code></td><td>JSON status: downloaded, expired, expiry timestamp.</td></tr>
-          <tr><td>GET</td><td><code>/s/&lt;code&gt;/</code></td><td>Short link that redirects to a download page.</td></tr>
-        </tbody>
-      </table>
-      <p style="margin-top:18px">See the <a href="{% url 'api_reference' %}">API reference</a> for parameters and responses.</p>
+      <h2 id="contact">Get help</h2>
+      <p>Still stuck? Reach a human through the <a href="{% url 'contact' %}">contact page</a> or email <a href="mailto:sedegahkim@gmail.com">sedegahkim@gmail.com</a>. We can help with the service, but we cannot recover a deleted file or a lost link.</p>
     </article>
   </div>
 </section>
