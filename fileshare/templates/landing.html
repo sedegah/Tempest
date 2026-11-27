@@ -1,251 +1,197 @@
 {% extends "base.html" %}
 
-{% block title %}Secure File Sharing with Expiring Links | Tempest{% endblock %}
-
-{% block extra_css %}
-<style>
-  .hero { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 80px; position: relative; overflow: hidden; }
-  .hero-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(240, 201, 58, 0.15), transparent 70%); pointer-events: none; }
-  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 50px 50px; opacity: 0.1; pointer-events: none; }
-  .hero-badge { background: var(--surface2); border: 1px solid var(--border); padding: 8px 20px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
-  .hero-badge .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
-  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(40px, 8vw, 84px); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 24px; }
-  .hero h1 em { font-style: italic; color: var(--accent); }
-  .hero-sub { color: var(--muted); font-size: clamp(16px, 1.2vw, 20px); max-width: 600px; line-height: 1.6; margin-bottom: 40px; }
-  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-
-  .trust-band { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 24px 0; overflow: hidden; white-space: nowrap; }
-  .trust-track { display: flex; gap: 60px; animation: scroll 40s linear infinite; width: max-content; }
-  .trust-item { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-  .trust-item .icon { width: 16px; height: 16px; color: var(--accent); }
-  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-  .cat-section { padding: 120px 44px; max-width: 1400px; margin: 0 auto; }
-  .cat-scroll { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; margin-top: 60px; }
-  
-  .cat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 24px; text-decoration: none; color: inherit; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 320px; }
-  .cat-card:hover { transform: translateY(-6px); border-color: rgba(240,201,58,0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
-  
-  /* Layout: 2 top cards, 3 bottom cards */
-  .cat-card:nth-child(1), .cat-card:nth-child(2) { grid-column: span 3; }
-  .cat-card:nth-child(3), .cat-card:nth-child(4), .cat-card:nth-child(5) { grid-column: span 2; }
-  @media (max-width: 900px) { .cat-card:nth-child(n) { grid-column: span 6; } }
-
-  .cat-card-bg { position: absolute; inset: 0; z-index: 0; opacity: 0.3; transition: opacity 0.5s ease, transform 0.5s ease; width: 100%; height: 100%; }
-  .cat-card:hover .cat-card-bg { opacity: 0.6; transform: scale(1.03); }
-  .cat-card-bg::after { content:''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, var(--surface2) 100%); }
-
-  .cat-card-content { position: relative; z-index: 10; padding: 36px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 40px; }
-  
-  .cat-card-icon-wrap { width: 56px; height: 56px; border-radius: 16px; background: rgba(7, 9, 15, 0.6); border: 1px solid rgba(240,201,58,0.15); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: transform 0.4s, border-color 0.4s; }
-  .cat-card-icon-wrap .icon { width: 26px; height: 26px; color: var(--accent); }
-  .cat-card:hover .cat-card-icon-wrap { transform: scale(1.1); border-color: rgba(240,201,58,0.4); }
-
-  .cat-card-body { margin-top: auto; }
-  .cat-card-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 12px; display: inline-block; }
-  .cat-card-name { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 10px; color: var(--text); }
-  .cat-card-desc { font-size: 15px; color: var(--muted); line-height: 1.6; max-width: 90%; }
-
-
-  .faq-section { padding: 100px 44px; max-width: 800px; margin: 0 auto; text-align: center; }
-  .faq-header { margin-bottom: 60px; }
-  .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 12px; overflow: hidden; text-align: left; }
-  .faq-q { width: 100%; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; background: none; border: none; cursor: pointer; color: var(--text); font-size: 15px; font-weight: 600; }
-  .faq-a { padding: 0 24px 20px; color: var(--muted); font-size: 14px; line-height: 1.6; display: none; }
-  .faq-item.open .faq-a { display: block; }
-  .faq-item.open .faq-chevron { transform: rotate(180deg); transition: transform 0.3s; }
-
-  .about-section { padding: 80px 44px; max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .about-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 24px; }
-  .about-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 44px); font-weight: 700; line-height: 1.1; margin-bottom: 24px; }
-  .about-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 600px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
-  .about-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(240,201,58,0.05), transparent 60%); pointer-events: none; }
-  .about-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--surface2), var(--border)); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--text); border: 1px solid var(--border); margin-bottom: 20px; font-style: italic; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 1; }
-  .about-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; z-index: 1; }
-  .about-role { font-size: 13px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; z-index: 1; }
-  .about-bio { color: var(--muted); font-size: 15px; line-height: 1.7; z-index: 1; }
-
-  .cta-banner { padding: 120px 44px; max-width: 1200px; margin: 0 auto; background: linear-gradient(135deg, #0e1118, #1a1e26); border: 1px solid var(--border); border-radius: 32px; display: flex; align-items: center; justify-content: space-between; gap: 60px; margin-bottom: 120px; }
-  .cta-title { font-family: 'Playfair Display', serif; font-size: clamp(32px, 4vw, 56px); font-weight: 700; line-height: 1.1; margin-top: 12px; }
-  .cta-title em { font-style: italic; color: var(--accent); }
-  .cta-sub { font-size: 16px; color: var(--muted); margin-top: 20px; max-width: 480px; }
-  .cta-actions { display: flex; gap: 16px; }
-
-  @media (max-width: 900px) {
-    .cta-banner { flex-direction: column; text-align: center; gap: 40px; }
-    .hero { padding: 80px 24px; }
-  }
-</style>
-{% endblock %}
+{% block title %}Tempest: files that delete themselves{% endblock %}
+{% block description %}Tempest shares files through links that expire, lock with a password, or die after one download. Optional AES-256 encryption, then deleted for real.{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-grid"></div>
-  <div class="hero-badge"><span class="dot"></span> Secure &nbsp;·&nbsp; Ephemeral &nbsp;·&nbsp; Encrypted</div>
-  <h1>Share Files That<br /><em>Vanish in a Flash.</em></h1>
-  <p class="hero-sub">Tempest is a Django-based file-sharing platform with self-destructing links, AES-256 encryption and a one-time download feature</p>
-  <div class="hero-actions">
-    <a href="{% url 'upload' %}" class="btn btn-primary" style="padding:14px 32px;font-size:15px;">
-      Upload a File <i data-lucide="arrow-right" class="icon" style="width:15px;height:15px"></i>
-    </a>
-    <a href="{% url 'how_it_works' %}" class="btn btn-ghost" style="padding:14px 32px;font-size:15px;">How It Works</a>
-  </div>
-</section>
+<div class="wrap">
+  <section class="hero no-line">
+    <div>
+      <h1>Send it.<span class="l2">Then it’s gone.</span></h1>
+      <p class="sub">Tempest shares files through links that expire, lock with a password, or die after one download. Optional AES-256 encryption, then deleted for real.</p>
+      <div class="cta">
+        <a class="btn" href="{% url 'upload' %}">Upload a file</a>
+        <a class="btn ghost" href="{% url 'how_it_works' %}">See how it works</a>
+      </div>
+    </div>
 
-<div class="trust-band">
-  <div class="trust-track">
-    <div class="trust-item"><i data-lucide="lock" class="icon"></i>AES-256 Encryption</div>
-    <div class="trust-item"><i data-lucide="flame" class="icon"></i>One-Time Downloads</div>
-    <div class="trust-item"><i data-lucide="timer" class="icon"></i>Auto-Expiring Links</div>
-    <div class="trust-item"><i data-lucide="trash-2" class="icon"></i>Auto-Delete on Expiry</div>
-    <div class="trust-item"><i data-lucide="cloud" class="icon"></i>Cloudflare R2 Storage</div>
-    <div class="trust-item"><i data-lucide="scroll-text" class="icon"></i>Full Access Logs</div>
-    <div class="trust-item"><i data-lucide="key-round" class="icon"></i>Password Protection</div>
-    <div class="trust-item"><i data-lucide="shield-check" class="icon"></i>DDoS Protection</div>
-    <div class="trust-item"><i data-lucide="cpu" class="icon"></i>Celery Background Tasks</div>
-    <!-- Duplicate for infinite scroll -->
-    <div class="trust-item"><i data-lucide="lock" class="icon"></i>AES-256 Encryption</div>
-    <div class="trust-item"><i data-lucide="flame" class="icon"></i>One-Time Downloads</div>
-    <div class="trust-item"><i data-lucide="timer" class="icon"></i>Auto-Expiring Links</div>
-    <div class="trust-item"><i data-lucide="trash-2" class="icon"></i>Auto-Delete on Expiry</div>
-    <div class="trust-item"><i data-lucide="cloud" class="icon"></i>Cloudflare R2 Storage</div>
-    <div class="trust-item"><i data-lucide="scroll-text" class="icon"></i>Full Access Logs</div>
-    <div class="trust-item"><i data-lucide="key-round" class="icon"></i>Password Protection</div>
-    <div class="trust-item"><i data-lucide="shield-check" class="icon"></i>DDoS Protection</div>
-    <div class="trust-item"><i data-lucide="cpu" class="icon"></i>Celery Background Tasks</div>
-  </div>
+    <div class="stage" id="stage" aria-label="Demo: a shared file counts down, is downloaded once, and disappears">
+      <div class="card" id="card">
+        <div class="row">
+          <div class="ficon"></div>
+          <div style="flex:1">
+            <div class="fname">Q4-contracts.pdf</div>
+            <div class="fmeta">2.4 MB, encrypted</div>
+          </div>
+        </div>
+        <div class="clock" id="clock">0:08</div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="chips"><span>1 download left</span><span>Password set</span></div>
+      </div>
+      <div class="dead" aria-hidden="true">
+        <div><b>410</b><small>Link gone. File deleted from storage.</small></div>
+      </div>
+    </div>
+  </section>
 </div>
 
-<section class="cat-section">
-  <p class="section-label">What Makes Tempest Different</p>
-  <h2 class="section-title">Secure. Ephemeral. Fast.</h2>
-  <p class="section-sub">Built for privacy-first file sharing with enterprise-grade security baked in from day one.</p>
-  <div class="cat-scroll">
-    <a href="{% url 'features' %}" class="cat-card">
-      <div class="cat-card-bg pattern-viz pattern-geometric"><div class="shape-1"></div></div>
-      <div class="cat-card-content">
-        <div class="cat-card-icon-wrap"><i data-lucide="lock" class="icon"></i></div>
-        <div class="cat-card-body">
-          <div class="cat-card-tag">Privacy</div>
-          <div class="cat-card-name">End-to-End Encryption</div>
-          <div class="cat-card-desc">Every file is client-side encrypted using secure AES-256 protocols before leaving your device. Your data remains completely opaque to us.</div>
-        </div>
+<section class="no-line">
+  <div class="wrap">
+    <h2>Built to forget.</h2>
+    <dl class="list">
+      <div>
+        <dt>Self-destruct links</dt>
+        <dd>Links burn out after a download limit or a time window you choose.</dd>
       </div>
-    </a>
-    
-    <a href="{% url 'features' %}" class="cat-card">
-      <div class="cat-card-bg pattern-viz pattern-fiery"><div class="shape-1"></div><div class="shape-2"></div><div class="shape-3"></div></div>
-      <div class="cat-card-content">
-        <div class="cat-card-icon-wrap"><i data-lucide="flame" class="icon"></i></div>
-        <div class="cat-card-body">
-          <div class="cat-card-tag">Ephemeral</div>
-          <div class="cat-card-name">Self-Destruct Links</div>
-          <div class="cat-card-desc">Share with confidence. Links automatically burn themselves out after a single download or a strict time window that you specify.</div>
-        </div>
+      <div>
+        <dt>Optional encryption</dt>
+        <dd>Turn on AES-256 and each file gets its own key.</dd>
       </div>
-    </a>
-    
-    <a href="{% url 'tech_stack' %}" class="cat-card">
-      <div class="cat-card-bg pattern-viz pattern-waves"><div class="shape-1"></div><div class="shape-2"></div></div>
-      <div class="cat-card-content">
-        <div class="cat-card-icon-wrap"><i data-lucide="cloud" class="icon"></i></div>
-        <div class="cat-card-body">
-          <div class="cat-card-tag">Infrastructure</div>
-          <div class="cat-card-name">Cloudflare R2 Storage</div>
-          <div class="cat-card-desc">Zero-egress object storage built on Cloudflare's massive global network ensures lightning-fast downloads and robust DDoS resistance everywhere.</div>
-        </div>
+      <div>
+        <dt>Edge storage</dt>
+        <dd>Files sit in Cloudflare R2, with no egress fees and fast downloads.</dd>
       </div>
-    </a>
-    
-    <a href="{% url 'features' %}" class="cat-card">
-      <div class="cat-card-bg pattern-viz pattern-ocean"><div class="shape-1"></div><div class="shape-2"></div></div>
-      <div class="cat-card-content">
-        <div class="cat-card-icon-wrap"><i data-lucide="scroll-text" class="icon"></i></div>
-        <div class="cat-card-body">
-          <div class="cat-card-tag">Audit</div>
-          <div class="cat-card-name">Full Access Logs</div>
-          <div class="cat-card-desc">Track exactly who viewed your file and when. Stay informed with detailed timestamps and access reports.</div>
-        </div>
+      <div>
+        <dt>Access logs</dt>
+        <dd>See who opened your file and when, down to each timestamp.</dd>
       </div>
-    </a>
-    
-    <a href="{% url 'tech_stack' %}" class="cat-card">
-      <div class="cat-card-bg pattern-viz pattern-geometric"><div class="shape-1"></div></div>
-      <div class="cat-card-content">
-        <div class="cat-card-icon-wrap"><i data-lucide="cpu" class="icon"></i></div>
-        <div class="cat-card-body">
-          <div class="cat-card-tag">Automation</div>
-          <div class="cat-card-name">Celery Auto-Delete</div>
-          <div class="cat-card-desc">Asynchronous background pipelines guarantee that expired and accessed files are instantly purged from the servers forever.</div>
-        </div>
+      <div>
+        <dt>Automatic deletion</dt>
+        <dd>Celery workers purge expired files from storage and the database.</dd>
       </div>
-    </a>
+    </dl>
+    <p style="margin-top:36px"><a class="btn ghost" href="{% url 'features' %}">All features</a></p>
   </div>
 </section>
 
-<section class="faq-section" id="faq">
-  <div class="faq-header">
-    <p class="section-label">Got Questions?</p>
-    <h2 class="section-title">Frequently Asked Questions</h2>
-    <p class="section-sub" style="margin:10px auto 0;">Everything you need to know about Tempest.</p>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" onclick="toggleFaq(this)">How do download limits work?<i data-lucide="chevron-down" class="faq-chevron icon"></i></button>
-    <div class="faq-a">When uploading, you can set a download limit (from 1 to 100). Tempest tracks the <code>download_count</code>, and once it reaches your specified limit, the link is permanently invalidated (410 Gone).</div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" onclick="toggleFaq(this)">How is encryption handled?<i data-lucide="chevron-down" class="faq-chevron icon"></i></button>
-    <div class="faq-a">Encryption is optional and uses the Python <code>cryptography</code> library with AES-256 (Fernet). A unique key is generated per file, stored in the DB, and used to decrypt on-the-fly when the file is served.</div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" onclick="toggleFaq(this)">What is the maximum file size?<i data-lucide="chevron-down" class="faq-chevron icon"></i></button>
-    <div class="faq-a">You can upload files up to 100MB. We also restrict certain executable file types (.exe, .bat, .sh, .bin, .cmd, .msi) for security reasons.</div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" onclick="toggleFaq(this)">How long do links last?<i data-lucide="chevron-down" class="faq-chevron icon"></i></button>
-    <div class="faq-a">You can choose an expiry period ranging from 1 hour to 1 month. After this time, the file and all associated metadata are permanently deleted from our storage and database.</div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" onclick="toggleFaq(this)">What happens if I enter the wrong password?<i data-lucide="chevron-down" class="faq-chevron icon"></i></button>
-    <div class="faq-a">You have 3 attempts to enter the correct password. If all 3 attempts fail, the file is instantly destroyed to prevent brute-force attacks.</div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" onclick="toggleFaq(this)">Is the data really gone after deletion?<i data-lucide="chevron-down" class="faq-chevron icon"></i></button>
-    <div class="faq-a">Yes. When a file expires or is deleted (manually or via failed password attempts), it is purged from our Cloudflare R2 storage and the database record is removed. There is no way to recover it.</div>
-  </div>
-  <div class="faq-item">
-    <button class="faq-q" onclick="toggleFaq(this)">Can I use Tempest via API?<i data-lucide="chevron-down" class="faq-chevron icon"></i></button>
-    <div class="faq-a">Yes! Tempest is built with a REST API first approach. Check out the <a href="{% url 'api_reference' %}">API Reference</a> for more details and documentation.</div>
-  </div>
-</section>
-
-<section class="about-section">
-  <p class="about-badge">Built in Ghana.</p>
-  <h2 class="about-title">The Person Behind Tempest</h2>
-  <p class="section-sub" style="margin-bottom: 40px; max-width: 500px;">One person obsessed with making work simpler for everyone.</p>
-  
-  <div class="about-card">
-    <div class="about-avatar">S</div>
-    <div class="about-name">Kimathi Sedegah</div>
-    <div class="about-role">Founder &amp; CEO</div>
-    <div class="about-bio">
-      Built Tempest from the ground up — product, design, and engineering. Focused on making every user's experience as smooth as possible.
+<section class="no-line">
+  <div class="wrap">
+    <h2>Three moves.<br>Then nothing.</h2>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <em>01</em>
+          <h3>Upload</h3>
+          <p class="muted" style="margin-top:8px;font-size:17px">Pick a file, choose an expiry, set a limit. Encryption and a password are one toggle away.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <em>02</em>
+          <h3>Share</h3>
+          <p style="margin-top:8px;font-size:17px">Get one short, unguessable link. Send it however you like. No account, no folder, no trail.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <em>03</em>
+          <h3>Vanish</h3>
+          <p style="margin-top:8px;font-size:17px">The link dies at the limit or the deadline. The file is purged from storage and the database.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<div class="cta-banner">
-  <div>
-    <p class="section-label">Start Now</p>
-    <h2 class="cta-title">The Infrastructure of<br /><em>Ephemeral Files.</em></h2>
-    <p class="cta-sub">Secure, scalable, and modern file sharing. One-time links, encryption, access logs — production-ready.</p>
+<section class="dark" id="faq">
+  <div class="wrap">
+    <h2>Questions.</h2>
+    <details>
+      <summary>How do download limits work?</summary>
+      <p>Set a limit from 1 to 100 downloads. Once the count reaches it, the link is permanently invalid and returns 410 Gone.</p>
+    </details>
+    <details>
+      <summary>How is encryption handled?</summary>
+      <p>Encryption is optional. It uses the Python cryptography library (Fernet). A unique key is generated per file, stored in the database, and used to decrypt the file as it’s served.</p>
+    </details>
+    <details>
+      <summary>What is the maximum file size?</summary>
+      <p>100 MB. Executable types (.exe, .bat, .sh, .bin, .cmd, .msi) are blocked for security.</p>
+    </details>
+    <details>
+      <summary>How long do links last?</summary>
+      <p>From 10 minutes to 7 days. After that, the file and its metadata are deleted from storage and the database.</p>
+    </details>
+    <details>
+      <summary>What if I enter the wrong password?</summary>
+      <p>You get 3 attempts. After the third failure, the file is destroyed to stop brute-force guessing.</p>
+    </details>
+    <details>
+      <summary>Is the data really gone after deletion?</summary>
+      <p>Yes. Expired or deleted files are purged from Cloudflare R2 and their database record is removed. They can’t be recovered.</p>
+    </details>
+    <details>
+      <summary>Can I use Tempest through an API?</summary>
+      <p>Yes. Tempest is REST API first. See the <a href="{% url 'api_reference' %}">API reference</a>.</p>
+    </details>
   </div>
-  <div class="cta-actions">
-    <a href="{% url 'upload' %}" class="btn btn-primary" style="padding:16px 36px;font-size:15px;">
-      Upload a File <i data-lucide="arrow-right" class="icon" style="width:15px;height:15px"></i>
-    </a>
-    <a href="{% url 'tech_stack' %}" class="btn btn-ghost" style="padding:16px 36px;font-size:15px;">View Tech Stack</a>
+</section>
+
+<section class="no-line">
+  <div class="wrap who">
+    <i>K</i>
+    <div>
+      <span>Built in Ghana</span>
+      <b>Kimathi Sedegah</b>
+      <span>Founder and CEO. One person obsessed with making work simpler for everyone.</span>
+    </div>
   </div>
-</div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Share it once.<br>Then let it go.</h2>
+    <a class="btn" href="{% url 'upload' %}">Upload a file</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var stage = document.getElementById('stage');
+    var card = document.getElementById('card');
+    var clock = document.getElementById('clock');
+    var bar = document.getElementById('bar');
+    if (!stage || !card || !clock || !bar) return;
+
+    var N = 8, t = N, timer = null;
+    function fmt(s) { return '0:0' + s; }
+
+    function reset() {
+      stage.classList.remove('gone');
+      card.classList.remove('vanish');
+      t = N;
+      clock.textContent = fmt(t);
+      bar.style.transition = 'none';
+      bar.style.transform = 'scaleX(1)';
+      void bar.offsetWidth;
+      bar.style.transition = '';
+      run();
+    }
+
+    function run() {
+      bar.style.transform = 'scaleX(' + ((N - 1) / N) + ')';
+      timer = setInterval(function () {
+        t--;
+        clock.textContent = fmt(Math.max(t, 0));
+        bar.style.transform = 'scaleX(' + (Math.max(t - 1, 0) / N) + ')';
+        if (t <= 0) {
+          clearInterval(timer);
+          card.classList.add('vanish');
+          setTimeout(function () { stage.classList.add('gone'); }, 500);
+          setTimeout(reset, 3600);
+        }
+      }, 1000);
+    }
+
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      run();
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { clearInterval(timer); }
+        else if (!stage.classList.contains('gone')) { run(); }
+      });
+    }
+  })();
+</script>
 {% endblock %}

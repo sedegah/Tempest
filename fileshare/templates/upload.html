@@ -1,796 +1,344 @@
 {% extends "base.html" %}
 
-{% block title %}Upload Files Securely | Tempest File Sharing{% endblock %}
+{% block title %}Upload a File | Tempest{% endblock %}
+{% block description %}Share a file that vanishes. Choose an expiry, a download limit, encryption and a password. No account needed.{% endblock %}
 
 {% block extra_css %}
 <style>
-  .page {
+  .up {
     display: grid;
-    grid-template-columns: 1fr;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 52px 44px 80px;
+    grid-template-columns: 1.4fr .6fr;
+    gap: 40px;
     align-items: start;
   }
 
-  .page-header {
-    grid-column: 1 / -1;
-    margin-bottom: 8px;
-  }
-
-  .page-header h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(28px, 3.5vw, 40px);
-    font-weight: 700;
-    letter-spacing: -.025em;
-    line-height: 1.1;
-    margin-bottom: 10px;
-  }
-
-  .page-header h1 em {
-    font-style: italic;
-    color: var(--accent);
-  }
-
-  .page-header p {
-    color: var(--muted);
-    font-size: 14px;
-    max-width: 480px;
-    line-height: 1.7;
-  }
-
-  .form-error-banner {
-    background: rgba(240, 90, 90, .1);
-    border: 1px solid rgba(240, 90, 90, .3);
-    border-radius: 12px;
-    padding: 12px 16px;
-    font-size: 13px;
-    color: var(--red);
-    margin-bottom: 8px;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    overflow: hidden;
-  }
-
-  .card-header {
-    padding: 22px 26px 18px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .card-header-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .card-header-icon .icon {
-    width: 17px;
-    height: 17px;
-    color: var(--accent);
-  }
-
-  .card-header-title {
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  .card-header-sub {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 1px;
-  }
-
-  .card-body {
-    padding: 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .dropzone {
-    border: 2px dashed var(--border2);
-    border-radius: 16px;
-    padding: 52px 28px;
+  .drop {
+    display: block;
+    position: relative;
+    border: 3px dashed var(--paper);
+    border-radius: 14px;
+    padding: 46px 20px;
     text-align: center;
     cursor: pointer;
-    transition: border-color .2s, background .2s;
-    position: relative;
-    background: transparent;
+    font: 800 28px/1.15 var(--d);
+    letter-spacing: -.02em;
+    transition: background .15s, border-color .15s;
   }
 
-  .dropzone:hover,
-  .dropzone.drag-over {
-    border-color: var(--accent);
-    background: rgba(240, 201, 58, .03);
+  .drop:hover,
+  .drop:focus-within,
+  .drop.drag {
+    background: var(--bg2);
+    border-color: var(--arc);
   }
 
-  .dropzone #id_file {
+  .drop small {
+    display: block;
+    font: 400 17px var(--b);
+    color: var(--mute);
+    margin-top: 8px;
+    letter-spacing: 0;
+    word-break: break-all;
+  }
+
+  .drop input {
     position: absolute;
     inset: 0;
     opacity: 0;
-    cursor: pointer;
     width: 100%;
     height: 100%;
+    cursor: pointer;
   }
 
-  .dropzone-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
+  .fs {
+    margin-top: 34px;
+  }
+
+  .fs h3 {
+    font: 800 26px/1.1 var(--d);
+    margin-bottom: 14px;
+    letter-spacing: -.02em;
+  }
+
+  .inp.alt {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--paper);
+  }
+
+  .inp.alt::placeholder {
+    color: #8f8a80;
+  }
+
+  .submit-row {
+    margin-top: 34px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 18px;
-    transition: border-color .2s;
+    flex-direction: column;
+    gap: 12px;
   }
 
-  .dropzone:hover .dropzone-icon,
-  .dropzone.drag-over .dropzone-icon {
-    border-color: var(--accent);
-  }
-
-  .dropzone-icon .icon {
-    width: 26px;
-    height: 26px;
-    color: var(--accent);
-  }
-
-  .dropzone-title {
+  .fineprint {
     font-size: 15px;
-    font-weight: 600;
+    color: var(--mute);
+  }
+
+  .score .eyebrow {
+    color: var(--ink-soft);
     margin-bottom: 6px;
   }
 
-  .dropzone-sub {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.6;
+  .score .divider {
+    margin: 18px 0;
   }
 
-  .dropzone-sub strong {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .file-preview {
-    display: none;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px 18px;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .file-preview.visible {
-    display: flex;
-  }
-
-  .file-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .file-icon .icon {
-    width: 20px;
-    height: 20px;
-    color: var(--accent);
-  }
-
-  .file-meta {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .file-name {
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .file-size {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .field-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .field-label .icon {
-    width: 13px;
-    height: 13px;
-  }
-
-  .field-hint {
-    font-size: 12px;
-    color: var(--muted);
-    opacity: .7;
-    margin-top: 4px;
-    line-height: 1.5;
-  }
-
-  .field-error {
-    font-size: 12px;
-    color: var(--red);
-    margin-top: 4px;
-  }
-
-  input[type="text"],
-  input[type="password"] {
-    width: 100%;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px 14px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    color: var(--text);
-    outline: none;
-    transition: border-color .2s;
-  }
-
-  input[type="text"]:focus,
-  input[type="password"]:focus {
-    border-color: var(--accent);
-  }
-
-  .seg-group {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-
-  .seg-btn {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    text-align: center;
-  }
-
-  .seg-btn.active {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: rgba(240, 201, 58, .07);
-  }
-
-  .seg-btn span {
-    display: block;
-    font-size: 10px;
-    font-weight: 400;
-    opacity: .7;
-    margin-top: 1px;
-  }
-
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: border-color .2s;
-  }
-
-  .toggle-row.active {
-    border-color: rgba(240, 201, 58, .3);
-  }
-
-  .toggle-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .toggle-icon .icon {
-    width: 15px;
-    height: 15px;
-    color: var(--accent);
-  }
-
-  .switch {
-    position: relative;
-    width: 42px;
-    height: 24px;
-  }
-
-  .switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-
-  .switch-track {
-    position: absolute;
-    inset: 0;
-    background: var(--border2);
-    border-radius: 999px;
-  }
-
-  .switch-thumb {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 18px;
-    height: 18px;
-    background: var(--muted);
-    border-radius: 50%;
-    transition: transform .2s;
-  }
-
-  .switch input:checked~.switch-track {
-    background: rgba(240, 201, 58, .3);
-  }
-
-  .switch input:checked~.switch-thumb {
-    transform: translateX(18px);
-    background: var(--accent);
-  }
-
-  .submit-btn {
-    width: 100%;
-    padding: 16px;
-    justify-content: center;
+  .rule-summary {
     font-size: 15px;
-    border-radius: 14px;
-    margin-top: 10px;
+    color: var(--ink-soft);
   }
 
-  .sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+  .rule-summary b {
+    display: inline;
+    font: 700 16px/1.4 var(--b);
+    letter-spacing: 0;
+    color: var(--ink);
   }
 
-  .score-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 24px 30px;
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    position: relative;
-    overflow: hidden;
-    margin-bottom: 8px;
-  }
-
-  .score-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(240, 201, 58, 0.3), transparent);
-  }
-
-  .score-visual {
-    position: relative;
-    width: 80px;
-    height: 80px;
-    flex-shrink: 0;
-  }
-
-  .score-ring svg {
-    transform: rotate(-90deg);
-    width: 80px;
-    height: 80px;
-  }
-
-  .score-ring .track {
-    fill: none;
-    stroke: var(--surface2);
-    stroke-width: 5;
-  }
-
-  .score-ring .fill {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 5;
-    stroke-dasharray: 200;
-    stroke-dashoffset: 200;
-    stroke-linecap: round;
-    transition: stroke-dashoffset .8s cubic-bezier(0.4, 0, 0.2, 1);
-    filter: drop-shadow(0 0 4px rgba(240, 201, 58, 0.5));
-  }
-
-  .score-num {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--text);
-  }
-
-  .score-num span {
-    font-size: 10px;
-    color: var(--muted);
-    font-weight: 500;
-    margin-top: -2px;
-  }
-
-  .score-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .score-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .score-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-  }
-
-  .score-status {
-    font-size: 10px;
-    font-weight: 800;
-    color: var(--accent);
-    background: rgba(240, 201, 58, 0.1);
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(240, 201, 58, 0.2);
-  }
-
-  .score-level {
-    font-family: 'Playfair Display', serif;
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .score-hint {
-    font-size: 13px;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .score-hint i {
-    color: var(--accent);
-    width: 14px;
-    height: 14px;
-  }
-
-  .check-dot {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .check-dot.on {
-    background: rgba(76, 202, 122, .12);
-    border-color: rgba(76, 202, 122, .35);
-    color: var(--green);
-  }
-
-  @media (max-width: 860px) {
-    .page {
+  @media (max-width: 900px) {
+    .up {
       grid-template-columns: 1fr;
-      padding: 36px 20px 60px;
     }
 
-    .seg-group {
-      grid-template-columns: repeat(2, 1fr);
+    .drop {
+      padding: 36px 16px;
+      font-size: 24px;
     }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<main class="page">
-  <div class="page-header">
-    <p class="section-label">New Upload</p>
-    <h1>Share a file that <em>vanishes.</em></h1>
-    <p>Configure your file's security settings below. No account required — your data is never stored after delivery.
-    </p>
-  </div>
+<div class="wrap pg">
+  <h1>Share a file<span class="l2">that vanishes.</span></h1>
+  <p class="lead">Set the rules below. No account needed.</p>
+</div>
 
-  <div style="display:flex;flex-direction:column;gap:22px;">
-    <div class="score-card">
-      <div class="score-visual">
-        <div class="score-ring">
-          <svg viewBox="0 0 80 80">
-            <circle class="track" cx="40" cy="40" r="32" />
-            <circle class="fill" id="scoreFill" cx="40" cy="40" r="32" />
-          </svg>
-          <div class="score-num" id="scoreNum">40<span>/ 100</span></div>
-        </div>
-      </div>
-      <div class="score-info">
-        <div class="score-header">
-          <div class="score-label">Security Protocol</div>
-          <div class="score-status" id="scoreStatus">Basic Protection</div>
-        </div>
-        <div class="score-level" id="scoreLevel">Standard</div>
-        <div class="score-hint" id="scoreDesc">
-          <i data-lucide="shield-alert"></i>
-          <span>Add a password or encryption for better security.</span>
-        </div>
-      </div>
-    </div>
-
+<section>
+  <div class="wrap up">
     <form method="post" enctype="multipart/form-data" id="uploadForm">
       {% csrf_token %}
-      <input type="hidden" name="expires_in_hours" id="expiryHidden" value="24" />
+      <input type="hidden" name="expires_in_hours" id="expiryHidden" value="{{ form.expires_in_hours.value|default:'24' }}">
+      <input type="hidden" name="max_downloads" id="maxDownloadsHidden" value="{{ form.max_downloads.value|default:'1' }}">
 
       {% if form.non_field_errors %}
-      <div class="form-error-banner">{{ form.non_field_errors }}</div>
+      <div class="err" role="alert">{{ form.non_field_errors }}</div>
       {% endif %}
 
-      <div class="card" style="margin-bottom:22px;">
-        <div class="card-header">
-          <div class="card-header-icon"><i data-lucide="file-up" class="icon"></i></div>
-          <div>
-            <div class="card-header-title">Select File</div>
-            <div class="card-header-sub">Any file type up to 100 MB</div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="dropzone" id="dropzone">
-            {{ form.file }}
-            <div class="dropzone-icon"><i data-lucide="upload-cloud" class="icon"></i></div>
-            <div class="dropzone-title">Drop your file here</div>
-            <div class="dropzone-sub">or <strong>click to browse</strong></div>
-            {% if form.file.errors %}
-              <div class="field-error">{{ form.file.errors }}</div>
-            {% endif %}
-          </div>
-          </div>
-          <div class="file-preview" id="filePreview">
-            <div class="file-icon" id="fileIconWrap"><i data-lucide="file" class="icon"></i></div>
-            <div class="file-meta">
-              <div class="file-name" id="fileName"></div>
-              <div class="file-size" id="fileSize"></div>
-            </div>
-            <button type="button" class="file-remove" id="fileRemove"><i data-lucide="x" class="icon"></i></button>
-          </div>
+      <label class="drop" id="drop">
+        <input type="file" name="file" id="id_file" multiple required aria-label="Select files to upload">
+        <span id="fname">Drop your file here</span>
+        <small id="fmeta">or click to browse. Any file type up to 100 MB.</small>
+      </label>
+      {% if form.file.errors %}
+      <div class="err" role="alert">{{ form.file.errors }}</div>
+      {% endif %}
+
+      <div class="fs">
+        <h3>Link expiry</h3>
+        <div class="pills" data-g="exp" id="expiryGroup">
+          <button type="button" aria-pressed="false" data-hours="0.166">10 minutes</button>
+          <button type="button" aria-pressed="false" data-hours="1">1 hour</button>
+          <button type="button" aria-pressed="false" data-hours="5">5 hours</button>
+          <button type="button" aria-pressed="true" data-hours="24">24 hours</button>
+          <button type="button" aria-pressed="false" data-hours="72">3 days</button>
+          <button type="button" aria-pressed="false" data-hours="168">7 days</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-header-icon"><i data-lucide="settings-2" class="icon"></i></div>
-          <div>
-            <div class="card-header-title">Security Settings</div>
-            <div class="card-header-sub">Custom self-destruct rules</div>
-          </div>
+      <div class="fs">
+        <h3>Download limit</h3>
+        <div class="pills" data-g="lim" id="downloadGroup">
+          <button type="button" aria-pressed="true" data-downloads="1">1 (single use)</button>
+          <button type="button" aria-pressed="false" data-downloads="5">5</button>
+          <button type="button" aria-pressed="false" data-downloads="10">10</button>
+          <button type="button" aria-pressed="false" data-downloads="100">100</button>
         </div>
-        <div class="card-body">
-          <div class="field">
-            <label class="field-label"><i data-lucide="timer" class="icon"></i> Link Expiry</label>
-            <div class="seg-group" id="expiryGroup">
-              <button type="button" class="seg-btn" data-hours="0.166">10m<span>Brief</span></button>
-              <button type="button" class="seg-btn" data-hours="1">1h<span>Hourly</span></button>
-              <button type="button" class="seg-btn" data-hours="5">5h<span>Short</span></button>
-              <button type="button" class="seg-btn active" data-hours="24">24h<span>Default</span></button>
-              <button type="button" class="seg-btn" data-hours="72">3d<span>3 Days</span></button>
-              <button type="button" class="seg-btn" data-hours="168">7d<span>Weekly</span></button>
-            </div>
-          </div>
-          <div class="field">
-            <label class="field-label"><i data-lucide="download" class="icon"></i> Download Limit</label>
-            <div class="seg-group" id="downloadGroup">
-              <button type="button" class="seg-btn active" data-downloads="1">1<span>Single Use</span></button>
-              <button type="button" class="seg-btn" data-downloads="5">5<span>Small Group</span></button>
-              <button type="button" class="seg-btn" data-downloads="10">10<span>Team</span></button>
-              <button type="button" class="seg-btn" data-downloads="100">100<span>Public</span></button>
-            </div>
-            <input type="hidden" name="max_downloads" id="maxDownloadsHidden" value="1" />
-          </div>
-          <div class="field">
-            <label class="field-label"><i data-lucide="lock" class="icon"></i> Encryption</label>
-            <label class="toggle-row active" id="encToggle">
-              <div class="toggle-left">
-                <div class="toggle-icon"><i data-lucide="lock" class="icon"></i></div>
-                <div class="toggle-text">
-                  <div class="t-title">AES-256 Encryption</div>
-                  <div class="t-sub">Secure per-file keys</div>
-                </div>
-              </div>
-              <label class="switch">{{ form.encrypt }}<div class="switch-track"></div>
-                <div class="switch-thumb"></div>
-              </label>
-            </label>
-          </div>
-          <div class="field">
-            <label class="field-label"><i data-lucide="key-round" class="icon"></i> Password Protection</label>
-            {{ form.password }}
-            {% if form.password.errors %}
-              <div class="field-error">{{ form.password.errors }}</div>
-            {% endif %}
-          </div>
-          </div>
-          <button type="submit" class="btn btn-primary submit-btn" id="submitBtn" disabled>Generate Secure Link</button>
-        </div>
+      </div>
+
+      <div class="fs">
+        <h3>Protection</h3>
+        <label class="tog">
+          <input type="checkbox" name="encrypt" id="id_encrypt" {% if form.encrypt.value %}checked{% endif %}>
+          <span class="tog-body">
+            <b>Encrypt with AES-256</b>
+            <small>A unique key per file</small>
+          </span>
+        </label>
+        <label class="tog">
+          <input type="checkbox" id="pwt">
+          <span class="tog-body">
+            <b>Require a password</b>
+            <small>Three failed attempts destroys the file</small>
+          </span>
+        </label>
+        <input class="inp alt pw" id="id_password" name="password" type="password" autocomplete="new-password" placeholder="Choose a password" aria-label="Password">
+        {% if form.password.errors %}
+        <div class="err" role="alert">{{ form.password.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="submit-row">
+        <button class="btn block" id="gen" type="submit">Generate secure link</button>
+        <p class="fineprint">Max 100 MB per upload · executable files are blocked · your file is deleted when the link dies.</p>
       </div>
     </form>
-  </div>
 
-</main>
+    <aside class="score" aria-label="Protection score">
+      <div class="eyebrow">Protection score</div>
+      <b><span id="sc">40</span><small>/100</small></b>
+      <div class="bar"><i id="sb" style="transform:scaleX(.4)"></i></div>
+      <strong id="sl" aria-live="polite">Basic protection</strong>
+      <p id="scoreHint">Add encryption or a password to raise it.</p>
+      <hr class="divider">
+      <p class="rule-summary"><span id="ruleSummary"></span></p>
+    </aside>
+  </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  function initUpload() {
-    const fileInput = document.getElementById('id_file');
-    const dropzone = document.getElementById('dropzone');
-    const encSwitch = document.getElementById('id_encrypt');
-    const submitBtn = document.getElementById('submitBtn');
+  (function () {
+    var form = document.getElementById('uploadForm');
+    var fileInput = document.getElementById('id_file');
+    var drop = document.getElementById('drop');
+    var fname = document.getElementById('fname');
+    var fmeta = document.getElementById('fmeta');
+    var enc = document.getElementById('id_encrypt');
+    var pwt = document.getElementById('pwt');
+    var pw = document.getElementById('id_password');
+    var submit = document.getElementById('gen');
+    var expiryHidden = document.getElementById('expiryHidden');
+    var downloadsHidden = document.getElementById('maxDownloadsHidden');
+    var summary = document.getElementById('ruleSummary');
+    var sc = document.getElementById('sc');
+    var sb = document.getElementById('sb');
+    var sl = document.getElementById('sl');
+    var hint = document.getElementById('scoreHint');
 
-    if (!fileInput || !dropzone) return;
-
-    function formatBytes(bytes) {
-      if (bytes === 0) return '0 Bytes';
-      const k = 1024;
-      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    function fmtBytes(bytes) {
+      if (!bytes) return '0 B';
+      var k = 1024;
+      var sizes = ['B', 'KB', 'MB', 'GB'];
+      var i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     }
 
-    fileInput.addEventListener('change', e => {
-      if (e.target.files.length) {
-        if (e.target.files.length > 1) {
-            document.getElementById('fileName').textContent = `${e.target.files.length} files selected`;
-            let totalSize = 0;
-            for (let i = 0; i < e.target.files.length; i++) {
-                totalSize += e.target.files[i].size;
-            }
-            document.getElementById('fileSize').textContent = formatBytes(totalSize);
-        } else {
-            document.getElementById('fileName').textContent = e.target.files[0].name;
-            document.getElementById('fileSize').textContent = formatBytes(e.target.files[0].size);
-        }
-        document.getElementById('filePreview').classList.add('visible');
-        dropzone.style.display = 'none';
-        submitBtn.disabled = false;
-        updateScore();
-      }
-    });
-
-    document.getElementById('fileRemove')?.addEventListener('click', () => {
-      fileInput.value = '';
-      document.getElementById('filePreview').classList.remove('visible');
-      dropzone.style.display = 'block';
-      submitBtn.disabled = true;
-      updateScore();
-    });
-
-    // Removed redundant dropzone.addEventListener('click', ...) because id_file covers the area
-
-    document.querySelectorAll('#expiryGroup .seg-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.querySelectorAll('#expiryGroup .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('expiryHidden').value = btn.dataset.hours;
-      });
-    });
-
-    document.querySelectorAll('#downloadGroup .seg-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.querySelectorAll('#downloadGroup .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('maxDownloadsHidden').value = btn.dataset.downloads;
-      });
-    });
-
-    function updateScore() {
-      let score = 40;
-      if (fileInput.files.length) score += 10;
-      if (encSwitch && encSwitch.checked) score += 25;
-      const pwdInput = document.getElementById('id_password');
-      if (pwdInput && pwdInput.value) score += 25;
-
-      const circumference = 2 * Math.PI * 32; // 201.06
-      const fill = document.getElementById('scoreFill');
-      if (fill) {
-        fill.style.strokeDasharray = circumference;
-        fill.style.strokeDashoffset = circumference - (score / 100) * circumference;
-      }
-      
-      const num = document.getElementById('scoreNum');
-      if (num) num.innerHTML = `${score}<span>/ 100</span>`;
-
-      const level = document.getElementById('scoreLevel');
-      const status = document.getElementById('scoreStatus');
-      const desc = document.getElementById('scoreDesc');
-      
-      if (score < 50) {
-        level.textContent = 'Standard';
-        status.textContent = 'Basic Protection';
-        desc.innerHTML = '<i data-lucide="shield-alert"></i><span>Add a password or encryption for better security.</span>';
-      } else if (score < 80) {
-        level.textContent = 'Enhanced';
-        status.textContent = 'Strong Protection';
-        desc.innerHTML = '<i data-lucide="shield-plus"></i><span>Your file is now well protected.</span>';
+    function showFiles() {
+      var files = fileInput.files;
+      if (files && files.length) {
+        var total = 0;
+        for (var i = 0; i < files.length; i++) total += files[i].size;
+        fname.textContent = files.length === 1 ? files[0].name : files.length + ' files selected';
+        fmeta.textContent = fmtBytes(total) + ' · click to change';
       } else {
-        level.textContent = 'Fortress';
-        status.textContent = 'Ultimate Security';
-        desc.innerHTML = '<i data-lucide="shield-check"></i><span>Maximum security protocols active.</span>';
+        fname.textContent = 'Drop your file here';
+        fmeta.textContent = 'or click to browse. Any file type up to 100 MB.';
       }
-      lucide.createIcons();
     }
-    
-    document.getElementById('id_password')?.addEventListener('input', updateScore);
-    document.getElementById('id_encrypt')?.addEventListener('change', updateScore);
-    
-    // Initial score check
-    updateScore();
-  }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initUpload);
-  } else {
-    initUpload();
-  }
+    function expiryLabel() {
+      var v = parseFloat(expiryHidden.value);
+      if (v < 1) return '10 minutes';
+      if (v === 1) return '1 hour';
+      if (v === 5) return '5 hours';
+      if (v === 24) return '24 hours';
+      if (v === 72) return '3 days';
+      if (v === 168) return '7 days';
+      return v + ' hours';
+    }
+
+    function downloadLabel() {
+      var v = parseInt(downloadsHidden.value, 10);
+      return v === 1 ? '1 download' : v + ' downloads';
+    }
+
+    function score() {
+      var hasPassword = pwt.checked && pw.value.trim().length > 0;
+      var s = 40 + (enc.checked ? 30 : 0) + (hasPassword ? 30 : 0);
+      sc.textContent = s;
+      sb.style.transform = 'scaleX(' + s / 100 + ')';
+      if (s >= 100) {
+        sl.textContent = 'Maximum protection';
+        hint.textContent = 'Encrypted and password locked. Only the recipient can open it.';
+      } else if (s >= 70) {
+        sl.textContent = 'Strong protection';
+        hint.textContent = 'One more lock and this file is sealed.';
+      } else {
+        sl.textContent = 'Basic protection';
+        hint.textContent = 'Add encryption or a password to raise it.';
+      }
+      pw.classList.toggle('on', pwt.checked);
+      pw.required = pwt.checked;
+      summary.innerHTML = '<b>' + expiryLabel() + '</b> · <b>' + downloadLabel() + '</b>';
+    }
+
+    document.querySelectorAll('#expiryGroup button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        expiryHidden.value = b.dataset.hours;
+        score();
+      });
+    });
+
+    document.querySelectorAll('#downloadGroup button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        downloadsHidden.value = b.dataset.downloads;
+        score();
+      });
+    });
+
+    // Restore pressed state from the submitted values.
+    document.querySelectorAll('#expiryGroup button').forEach(function (b) {
+      b.setAttribute('aria-pressed', parseFloat(b.dataset.hours) === parseFloat(expiryHidden.value) ? 'true' : 'false');
+    });
+    document.querySelectorAll('#downloadGroup button').forEach(function (b) {
+      b.setAttribute('aria-pressed', parseInt(b.dataset.downloads, 10) === parseInt(downloadsHidden.value, 10) ? 'true' : 'false');
+    });
+
+    fileInput.addEventListener('change', showFiles);
+    enc.addEventListener('change', score);
+    pwt.addEventListener('change', score);
+    pw.addEventListener('input', score);
+
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      drop.addEventListener(evt, function (e) {
+        e.preventDefault();
+        drop.classList.add('drag');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (evt) {
+      drop.addEventListener(evt, function (e) {
+        e.preventDefault();
+        drop.classList.remove('drag');
+      });
+    });
+    drop.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files.length) {
+        try {
+          fileInput.files = e.dataTransfer.files;
+          showFiles();
+        } catch (err) { /* keep native picker as the fallback */ }
+      }
+    });
+
+    form.addEventListener('submit', function () {
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Encrypting in the background…';
+      }
+    });
+
+    showFiles();
+    score();
+  })();
 </script>
 {% endblock %}

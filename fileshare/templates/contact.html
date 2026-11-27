@@ -1,139 +1,105 @@
 {% extends "base.html" %}
 
-{% block title %}Contact | Tempest File Sharing{% endblock %}
+{% block title %}Contact | Tempest{% endblock %}
+{% block description %}Talk to the person who builds Tempest. Email, WhatsApp or Snapchat.{% endblock %}
 
-{% block content %}
+{% block extra_css %}
 <style>
-  .contact-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 16px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--accent);
-    margin-bottom: 48px;
-    gap: 10px;
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
   }
-  .contact-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #00b368;
-    box-shadow: 0 0 8px rgba(0, 179, 104, 0.4);
-  }
+
   .contact-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px 32px;
-    margin-bottom: 16px;
-    transition: transform 0.2s, border-color 0.2s;
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-  }
-  .contact-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-  }
-  .contact-icon-box {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .icon-email {
-    background: rgba(77, 166, 255, 0.1);
-    color: var(--blue);
-  }
-  .icon-whatsapp {
-    background: rgba(0, 179, 104, 0.1);
-    color: #00b368;
-  }
-  .icon-snapchat {
-    background: rgba(240, 201, 58, 0.1);
-    color: var(--accent);
-  }
-  
-  .contact-details {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding-top: 4px;
+    gap: 8px;
+    padding: 28px;
+    transition: transform .15s, box-shadow .15s;
   }
-  .contact-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
+
+  .contact-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 12px 12px 0 var(--sh);
   }
-  .contact-value {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text);
+
+  .contact-card .eyebrow {
+    color: var(--ink-soft);
+    margin-bottom: 4px;
   }
-  .contact-desc {
-    font-size: 14px;
-    color: var(--muted);
+
+  .contact-card b {
+    font: 800 24px/1.15 var(--d);
+    letter-spacing: -.02em;
+    word-break: break-word;
+  }
+
+  .contact-card .desc {
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .contact-card .go {
+    margin-top: 16px;
+    font: 700 15px var(--b);
+    border-top: 2px solid var(--ink);
+    padding-top: 12px;
+  }
+
+  .note {
+    background: var(--arc);
+  }
+
+  .note p {
+    color: var(--ink);
+    font-size: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
+{% endblock %}
 
-<section style="padding: 120px 44px; max-width: 900px; margin: 0 auto; min-height: 70vh;">
-  <p class="section-label">Get in touch</p>
-  <h1 class="section-title">Contact <em>Us</em></h1>
-  <p class="section-sub" style="margin-bottom: 24px;">Have a question about your files, our technology, or anything else? Reach out to us on any of the channels below and we'll get back to you quickly.</p>
-  
-  <div class="contact-badge">
-    <div class="contact-dot"></div>
-    <span><strong>Typical response time:</strong> within a few hours on WhatsApp, 24hrs by email.</span>
-  </div>
-  
-  <div style="max-width: 600px;">
-    <!-- Email -->
-    <a href="mailto:sedegahkim@gmail.com" class="contact-card">
-      <div class="contact-icon-box icon-email">
-        <i data-lucide="mail"></i>
-      </div>
-      <div class="contact-details">
-        <span class="contact-label">Email</span>
-        <span class="contact-value">sedegahkim@gmail.com</span>
-        <span class="contact-desc">For general enquiries and technical support</span>
-      </div>
-    </a>
+{% block content %}
+<div class="wrap pg" style="padding-bottom:24px">
+  <p class="eyebrow bolt">Get in touch</p>
+  <h1>Talk to<span class="l2">a human.</span></h1>
+  <p class="lead">Questions about your files, the API or the stack? Pick whichever channel suits you.</p>
+</div>
 
-    <!-- WhatsApp -->
-    <a href="https://wa.me/233551307929" target="_blank" class="contact-card">
-      <div class="contact-icon-box icon-whatsapp">
-        <i data-lucide="message-circle"></i>
-      </div>
-      <div class="contact-details">
-        <span class="contact-label">WhatsApp</span>
-        <span class="contact-value">+233 55 130 7929</span>
-        <span class="contact-desc">Chat with us directly for the fastest response</span>
-      </div>
-    </a>
+<section class="no-line" style="padding-top:0">
+  <div class="wrap">
+    <div class="contact-grid">
+      <a class="paper contact-card" href="mailto:sedegahkim@gmail.com">
+        <span class="eyebrow">Email</span>
+        <b>sedegahkim@gmail.com</b>
+        <span class="desc">General enquiries and technical support. Replies within a day.</span>
+        <span class="go">Write an email →</span>
+      </a>
 
-    <!-- Snapchat -->
-    <a href="https://snapchat.com/add/mr.kimathi" target="_blank" class="contact-card">
-      <div class="contact-icon-box icon-snapchat">
-        <i data-lucide="ghost"></i>
-      </div>
-      <div class="contact-details">
-        <span class="contact-label">Snapchat</span>
-        <span class="contact-value">mr.kimathi</span>
-        <span class="contact-desc">Follow us for updates and announcements</span>
-      </div>
-    </a>
+      <a class="paper contact-card" href="https://wa.me/233551307929" target="_blank" rel="noopener">
+        <span class="eyebrow">WhatsApp</span>
+        <b>+233 55 130 7929</b>
+        <span class="desc">The fastest route. Chat directly with the person who builds Tempest.</span>
+        <span class="go">Open WhatsApp →</span>
+      </a>
+
+      <a class="paper contact-card" href="https://snapchat.com/add/mr.kimathi" target="_blank" rel="noopener">
+        <span class="eyebrow">Snapchat</span>
+        <b>mr.kimathi</b>
+        <span class="desc">Updates, announcements and behind-the-scenes work.</span>
+        <span class="go">Follow along →</span>
+      </a>
+    </div>
+
+    <div class="paper note" style="margin-top:22px">
+      <p><strong>Typical response time:</strong> within a few hours on WhatsApp, within 24 hours by email. If a link has expired, we cannot recover the file — that is the point of Tempest.</p>
+    </div>
   </div>
 </section>
 {% endblock %}

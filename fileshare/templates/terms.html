@@ -1,25 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}Terms of Service | Tempest File Sharing{% endblock %}
+{% block title %}Terms of Service | Tempest{% endblock %}
+{% block description %}The rules for using Tempest, an ephemeral file-sharing service.{% endblock %}
 
 {% block content %}
-<section style="padding: 120px 44px; max-width: 900px; margin: 0 auto;">
-  <p class="section-label">Legal</p>
-  <h1 class="section-title">Terms of <em>Service</em></h1>
-  <p class="section-sub">Effective: March 18, 2026</p>
-  
-  <div style="margin-top: 60px; color: var(--text); line-height: 1.8; font-size: 16px; opacity: 0.9;">
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">1. Acceptable Use</h3>
-    <p>You agree not to use Tempest to share illegal, harmful, or malicious content. We reserve the right to delete content that violates our policies.</p>
-    
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">2. No Warranty</h3>
-    <p>Tempest is provided "as is" without any warranty. We are not responsible for any data loss or security breaches.</p>
-    
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">3. Service Limitation</h3>
-    <p>We provide ephemeral file sharing. We are not a permanent storage solution. Once a file expires or is deleted, it cannot be recovered.</p>
-    
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">4. Changes to Terms</h3>
-    <p>We may update these terms at any time. Your continued use of the service constitutes acceptance of the new terms.</p>
+<div class="wrap pg" style="padding-bottom:16px">
+  <p class="eyebrow bolt">Legal</p>
+  <h1>Terms of<span class="l2">service.</span></h1>
+  <p class="lead">Effective 18 March 2026. Tempest is temporary by design — read this once.</p>
+</div>
+
+<section class="no-line" style="padding-top:0">
+  <div class="wrap">
+    <div class="paper doc">
+      <h2>1. Acceptable use</h2>
+      <p>Do not use Tempest to share illegal, harmful or malicious content, or to attack the service or other people. Executable file types (.exe, .bat, .sh, .bin, .cmd, .msi) are blocked. We may delete content and block access that violates these rules.</p>
+
+      <h2>2. No warranty</h2>
+      <p>Tempest is provided “as is”, without warranty of any kind. Files are ephemeral: links can expire, be destroyed after a download limit, or be wiped after failed password attempts. We are not responsible for data loss or security breaches outside our reasonable control.</p>
+
+      <h2>3. Service limitations</h2>
+      <p>Tempest is not permanent storage. Once a file expires or is deleted, it cannot be recovered. Uploads are capped at 100 MB per request. Rate limits apply to uploads and downloads.</p>
+
+      <h2>4. Changes to these terms</h2>
+      <p>We may update these terms at any time. Continued use of the service after a change means you accept the new terms.</p>
+
+      <h2>5. Contact</h2>
+      <p>Questions about these terms: <a href="mailto:sedegahkim@gmail.com">sedegahkim@gmail.com</a> or through the <a href="{% url 'contact' %}">contact page</a>.</p>
+    </div>
   </div>
 </section>
 {% endblock %}

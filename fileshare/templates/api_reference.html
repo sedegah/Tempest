@@ -1,55 +1,131 @@
 {% extends "base.html" %}
 
-{% block title %}API Reference | Tempest File Sharing{% endblock %}
+{% block title %}API Reference | Tempest{% endblock %}
+{% block description %}Endpoints, parameters and responses for the Tempest file-sharing service.{% endblock %}
 
 {% block extra_css %}
 <style>
-  .api-container { max-width: 1200px; margin: 0 auto; padding: 100px 44px; }
-  .api-header { text-align: center; margin-bottom: 80px; }
-  
-  .api-method { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 32px; }
-  .method-header { padding: 20px 24px; background: var(--surface2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
-  .badge { padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
-  .badge-post { background: rgba(77, 166, 255, 0.1); color: var(--blue); border: 1px solid var(--blue); }
-  .endpoint { font-family: monospace; font-size: 14px; font-weight: 600; color: var(--text); }
-  
-  .method-body { padding: 24px; }
-  .method-desc { font-size: 15px; color: var(--muted); margin-bottom: 24px; }
-  
-  .param-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-  .param-table th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 12px 0; border-bottom: 1px solid var(--border); }
-  .param-table td { padding: 16px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-  .param-name { font-family: monospace; font-weight: 600; color: var(--accent); }
+  .api {
+    max-width: 920px;
+  }
+
+  .endpoint-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 18px;
+  }
+
+  .api .paper+.paper {
+    margin-top: 26px;
+  }
+
+  .api .code {
+    margin-bottom: 4px;
+  }
+
+  .hint {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-top: 12px;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="api-container">
-  <header class="api-header">
-    <p class="section-label">Developer API</p>
-    <h1 class="section-title">API <em>Reference</em></h1>
-    <p class="section-sub" style="margin: 0 auto;">Build atop the Tempest infrastructure with our simple REST API.</p>
-  </header>
+<div class="wrap pg" style="padding-bottom:24px">
+  <p class="eyebrow bolt">Developer API</p>
+  <h1>Every link is<span class="l2">a request.</span></h1>
+  <p class="lead">All of Tempest is reachable over plain HTTP: upload a file, fetch a page, read a status.</p>
+</div>
 
-  <div class="api-method">
-    <div class="method-header">
-      <span class="badge badge-post">POST</span>
-      <span class="endpoint">/upload/</span>
-    </div>
-    <div class="method-body">
-      <p class="method-desc">Upload a file and get a secure sharing link. Supports multipart/form-data.</p>
-      
-      <table class="param-table">
-        <thead>
-          <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="param-name">file</td><td>File</td><td>The file to be shared (max 50MB).</td></tr>
-          <tr><td class="param-name">password</td><td>String</td><td>Optional password protection for the link.</td></tr>
-          <tr><td class="param-name">encrypt</td><td>Boolean</td><td>Whether to enable AES-256 encryption.</td></tr>
-        </tbody>
-      </table>
+<section class="no-line" style="padding-top:0">
+  <div class="wrap">
+    <div class="api">
+      <div class="paper">
+        <div class="endpoint-head">
+          <span class="method">POST</span>
+          <span class="endpoint">/upload/</span>
+        </div>
+        <p>Upload one or more files with <code class="code-inline">multipart/form-data</code>. On success the response is a 302 redirect to the generated link page.</p>
+        <table class="tbl">
+          <thead>
+            <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>file</code></td><td>File, repeatable</td><td>One or more files. 100 MB total. Executables rejected.</td></tr>
+            <tr><td><code>password</code></td><td>String, optional</td><td>Locks the link behind a password. Three failures destroy the file.</td></tr>
+            <tr><td><code>encrypt</code></td><td>Boolean, optional</td><td>Fernet-encrypt the stored object with a per-file key.</td></tr>
+            <tr><td><code>expires_in_hours</code></td><td>Number</td><td>0.166, 1, 5, 24, 72 or 168.</td></tr>
+            <tr><td><code>max_downloads</code></td><td>Integer</td><td>1 to 100.</td></tr>
+          </tbody>
+        </table>
+        <pre class="code">curl -X POST https://tempest-u-oiya.fly.dev/upload/ \
+  -F "file=@contract.pdf" \
+  -F "encrypt=true" \
+  -F "expires_in_hours=24" \
+  -F "max_downloads=1"</pre>
+        <p class="hint">Uploads are rate limited to 5 per minute per IP.</p>
+      </div>
+
+      <div class="paper">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="endpoint">/download/&lt;token&gt;/&lt;uuid&gt;/</span>
+        </div>
+        <p>The recipient-facing page. Validates the token and the link’s expiry, then either shows the download button or asks for the password.</p>
+        <table class="tbl">
+          <thead>
+            <tr><th>Status</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>200</code></td><td>File is live. Password-protected links show the challenge first.</td></tr>
+            <tr><td><code>404</code></td><td>Unknown token or file record.</td></tr>
+            <tr><td><code>410</code></td><td>Expired, quota exhausted, or destroyed after failed passwords.</td></tr>
+            <tr><td><code>429</code></td><td>Rate limited (20 requests per minute per IP).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paper">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="endpoint">/perform-download/&lt;token&gt;/&lt;uuid&gt;/</span>
+        </div>
+        <p>Streams the file bytes, increments the download counter and writes an access log entry. If the file was encrypted, it is decrypted in memory for this response only.</p>
+        <pre class="code">Content-Disposition: attachment; filename="contract.pdf"
+Content-Type: application/octet-stream</pre>
+      </div>
+
+      <div class="paper">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="endpoint">/status-api/&lt;token&gt;/&lt;uuid&gt;/</span>
+        </div>
+        <p>JSON status for a link, useful for polling after an asynchronous upload. Returns 403 if the token does not match.</p>
+        <pre class="code">{
+  "downloaded": 0,
+  "is_expired": false,
+  "expires_at_iso": "2026-11-28T09:00:00+00:00"
+}</pre>
+      </div>
+
+      <div class="paper">
+        <div class="endpoint-head">
+          <span class="method">GET</span>
+          <span class="endpoint">/s/&lt;code&gt;/</span>
+        </div>
+        <p>Short links created at upload time. A valid code redirects (302) to its download page and counts one use against the short link’s own quota.</p>
+      </div>
+
+      <div class="paper" style="background:var(--arc)">
+        <h2 style="font-size:26px;margin-bottom:10px">Working on an integration?</h2>
+        <p style="color:var(--ink)">The source is open. Read the <a href="{% url 'documentation' %}">documentation</a> for deployment and configuration, or open an issue on <a href="https://github.com/sedegah" target="_blank" rel="noopener">GitHub</a>.</p>
+      </div>
     </div>
   </div>
-</div>
+</section>
 {% endblock %}

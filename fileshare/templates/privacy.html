@@ -1,25 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}Privacy Policy | Tempest File Sharing{% endblock %}
+{% block title %}Privacy Policy | Tempest{% endblock %}
+{% block description %}What Tempest collects, how it is encrypted, and how long it is kept.{% endblock %}
 
 {% block content %}
-<section style="padding: 120px 44px; max-width: 900px; margin: 0 auto;">
-  <p class="section-label">Legal</p>
-  <h1 class="section-title">Privacy <em>Policy</em></h1>
-  <p class="section-sub">Effective: March 18, 2026</p>
-  
-  <div style="margin-top: 60px; color: var(--text); line-height: 1.8; font-size: 16px; opacity: 0.9;">
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">1. Data We Collect</h3>
-    <p>We collect minimal data necessary to provide our service. This includes the files you upload (encrypted), your IP address for rate limiting, and temporary session data.</p>
-    
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">2. Encryption &amp; Security</h3>
-    <p>Files are encrypted using AES-256 before being stored on Cloudflare R2. We do not store your passwords in plain text; they are hashed using industry-standard algorithms.</p>
-    
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">3. Data Retention</h3>
-    <p>Files are automatically deleted after they expire or are downloaded (if configured for one-time use). No backups are kept after deletion.</p>
-    
-    <h3 style="margin: 40px 0 20px; color: var(--accent);">4. Third Party Services</h3>
-    <p>We use Cloudflare for storage and DDoS protection. Your data is handled according to their security protocols.</p>
+<div class="wrap pg" style="padding-bottom:16px">
+  <p class="eyebrow bolt">Legal</p>
+  <h1>Privacy<span class="l2">policy.</span></h1>
+  <p class="lead">Effective 18 March 2026. Short version: as little as possible, for as short as possible.</p>
+</div>
+
+<section class="no-line" style="padding-top:0">
+  <div class="wrap">
+    <div class="paper doc">
+      <h2>1. Data we collect</h2>
+      <p>We collect the minimum needed to run the service: the files you upload (encrypted if you choose), your IP address for rate limiting and abuse prevention, a user agent string for access logs, and temporary session data used to unlock password-protected files.</p>
+
+      <h2>2. Encryption and security</h2>
+      <p>Optional file encryption uses the Python <code>cryptography</code> library (Fernet, authenticated encryption). Each file gets its own key. Passwords are never stored in plain text; they are hashed with Werkzeug’s password hashing before being saved.</p>
+
+      <h2>3. Data retention</h2>
+      <p>Files are deleted automatically when they expire or when the download limit is reached. Deleting a file removes the object from Cloudflare R2 and deletes its database record. No backups are kept after deletion. A link locked by three failed password attempts is destroyed immediately.</p>
+
+      <h2>4. Third-party services</h2>
+      <p>Files and metadata are stored with Cloudflare (R2 and, in production, D1). Cloudflare’s own security and privacy terms apply to that infrastructure. Tempest does not sell data or run advertising trackers.</p>
+
+      <h2>5. Contact</h2>
+      <p>Questions about this policy: <a href="mailto:sedegahkim@gmail.com">sedegahkim@gmail.com</a> or through the <a href="{% url 'contact' %}">contact page</a>.</p>
+    </div>
   </div>
 </section>
 {% endblock %}

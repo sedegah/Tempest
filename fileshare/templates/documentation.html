@@ -1,64 +1,123 @@
 {% extends "base.html" %}
 
-{% block title %}Developer Documentation | Tempest API{% endblock %}
+{% block title %}Developer Documentation | Tempest{% endblock %}
+{% block description %}Deploy, configure and extend Tempest: Django, Cloudflare R2, D1, Fernet encryption and Celery.{% endblock %}
 
 {% block extra_css %}
 <style>
-  .doc-container { max-width: 1200px; margin: 0 auto; padding: 100px 44px; display: grid; grid-template-columns: 260px 1fr; gap: 60px; }
-  .doc-nav { position: sticky; top: 120px; height: fit-content; }
-  .doc-nav h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 20px; }
-  .doc-nav ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-  .doc-nav a { font-size: 14px; color: var(--text); text-decoration: none; opacity: 0.6; transition: opacity 0.2s; }
-  .doc-nav a:hover { opacity: 1; color: var(--accent); }
-  
-  .doc-content { max-width: 800px; }
-  .doc-section { margin-bottom: 80px; }
-  .doc-section h2 { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; margin-bottom: 24px; color: var(--text); }
-  .doc-section p { font-size: 16px; color: var(--muted); line-height: 1.8; margin-bottom: 20px; }
-  
-  .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; font-family: monospace; font-size: 14px; line-height: 1.6; color: var(--text); overflow-x: auto; margin: 24px 0; }
-  
+  .doc-split {
+    display: grid;
+    grid-template-columns: .7fr 1.6fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .side .btn {
+    margin-top: 18px;
+  }
+
+  .doc h2 {
+    scroll-margin-top: 24px;
+  }
+
   @media (max-width: 900px) {
-    .doc-container { grid-template-columns: 1fr; padding: 60px 24px; }
-    .doc-nav { display: none; }
+    .doc-split {
+      grid-template-columns: 1fr;
+    }
+
+    .side-nav {
+      position: static;
+    }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="doc-container">
-  <aside class="doc-nav">
-    <h4>Documentation</h4>
-    <ul>
-      <li><a href="#introduction">Introduction</a></li>
-      <li><a href="#getting-started">Getting Started</a></li>
-      <li><a href="#encryption">Encryption Layer</a></li>
-      <li><a href="#storage">Storage (R2)</a></li>
-      <li><a href="#self-destruct">Self-Destruction</a></li>
-    </ul>
-  </aside>
-
-  <main class="doc-content">
-    <section id="introduction" class="doc-section">
-      <p class="section-label">Overview</p>
-      <h2 class="section-title">Introduction</h2>
-      <p>Tempest is an open-source, ephemeral file-sharing platform designed for maximum privacy and minimal footprint. Built on Django and Cloudflare R2, it provides a "Snapchat for files" experience with military-grade encryption.</p>
-    </section>
-
-    <section id="getting-started" class="doc-section">
-      <h2>Getting Started</h2>
-      <p>To deploy your own instance of Tempest, you'll need a Cloudflare account with R2 enabled and a Python environment.</p>
-      <div class="code-block">
-        git clone https://github.com/sedegah/tempest<br/>
-        pip install -r requirements.txt<br/>
-        python manage.py migrate
-      </div>
-    </section>
-
-    <section id="encryption" class="doc-section">
-      <h2>Encryption Layer</h2>
-      <p>We use the <code>cryptography</code> library's Fernet implementation (AES-256 in CBC mode with HMAC-SHA256). Each file is encrypted with a unique key that never touches our long-term logs.</p>
-    </section>
-  </main>
+<div class="wrap pg" style="padding-bottom:24px">
+  <p class="eyebrow bolt">Documentation</p>
+  <h1>Build on<span class="l2">Tempest.</span></h1>
+  <p class="lead">Deploy your own instance, understand the pipeline, then extend it.</p>
 </div>
+
+<section class="no-line" style="padding-top:0">
+  <div class="wrap doc-split">
+    <aside class="side">
+      <nav class="side-nav" aria-label="Documentation sections">
+        <h4>On this page</h4>
+        <a href="#introduction">Introduction</a>
+        <a href="#getting-started">Getting started</a>
+        <a href="#configuration">Configuration</a>
+        <a href="#encryption">Encryption layer</a>
+        <a href="#storage">Storage (R2)</a>
+        <a href="#self-destruct">Self-destruction</a>
+        <a href="#endpoints">HTTP endpoints</a>
+      </nav>
+      <a class="btn sm" href="{% url 'api_reference' %}">API reference</a>
+    </aside>
+
+    <article class="paper doc">
+      <h2 id="introduction">Introduction</h2>
+      <p>Tempest is an open-source, ephemeral file-sharing platform built for privacy and a minimal footprint. Django serves the application, Cloudflare R2 stores objects, and Celery purges anything whose time is up. Every link is a ticking clock.</p>
+
+      <h2 id="getting-started">Getting started</h2>
+      <p>You need Python 3.10+ and, for production, a Cloudflare account with R2 enabled.</p>
+      <pre class="code">git clone https://github.com/sedegah/Tempest
+cd Tempest
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver</pre>
+      <p>Without R2 credentials the app falls back to local storage, so you can develop offline. Set <code>USE_S3=False</code> to force it.</p>
+
+      <h2 id="configuration">Configuration</h2>
+      <p>Settings are read from environment variables (a local <code>.env</code> is loaded with python-dotenv).</p>
+      <pre class="code">SECRET_KEY=...                 # rotate this in production
+DEBUG=False
+USE_S3=True                    # use Cloudflare R2 instead of local disk
+CLOUDFLARE_R2_ACCOUNT_ID=...
+CLOUDFLARE_R2_ACCESS_KEY_ID=...
+CLOUDFLARE_R2_SECRET_ACCESS_KEY=...
+CLOUDFLARE_R2_STORAGE_BUCKET_NAME=tempest-fileshare
+REDIS_URL=redis://...          # cache; omit for local memory cache
+FILES_ENCRYPTION_KEY=...       # Fernet key used when a file has no key of its own</pre>
+      <p>Rotate any credential that has ever been committed to a repository before deploying.</p>
+
+      <h2 id="encryption">Encryption layer</h2>
+      <p>Encryption is optional per upload. Each encrypted file gets a fresh Fernet key, which is stored alongside the file record so the download view can decrypt on the fly:</p>
+      <pre class="code">from cryptography.fernet import Fernet
+
+key = Fernet.generate_key()
+token = Fernet(key).encrypt(file_bytes)
+plain = Fernet(key).decrypt(token)</pre>
+      <p>Fernet provides authenticated encryption, so tampered ciphertext fails to decrypt rather than returning corrupt bytes. Passwords are separate: they are hashed with Werkzeug and checked before the file is served.</p>
+
+      <h2 id="storage">Storage (R2)</h2>
+      <p>Objects are written through <code>fileshare.storage.CloudflareR2Storage</code>, an S3-compatible backend. R2 charges no egress, which keeps downloads cheap. The bucket is private; files are streamed by Django after the token, expiry, quota and password checks pass.</p>
+
+      <h2 id="self-destruct">Self-destruction</h2>
+      <p>A file dies through two independent paths: the expiry timestamp, and the download quota. Celery beat runs <code>delete_expired_files</code> every five minutes to remove expired objects and their records. Exceeding the quota invalidates the link immediately (410 Gone).</p>
+      <pre class="code"><b>@shared_task</b>
+def delete_expired_files():
+    # remove storage objects, then delete database rows
+    return "DELETED"</pre>
+
+      <h2 id="endpoints">HTTP endpoints</h2>
+      <p>The application is form-first rather than API-first, but every page maps to a plain URL you can call:</p>
+      <table class="tbl">
+        <thead>
+          <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>POST</td><td><code>/upload/</code></td><td>Multipart upload, redirects to the generated link.</td></tr>
+          <tr><td>GET</td><td><code>/download/&lt;token&gt;/&lt;uuid&gt;/</code></td><td>Recipient landing page and password challenge.</td></tr>
+          <tr><td>GET</td><td><code>/perform-download/&lt;token&gt;/&lt;uuid&gt;/</code></td><td>Streams and counts one download.</td></tr>
+          <tr><td>GET</td><td><code>/status-api/&lt;token&gt;/&lt;uuid&gt;/</code></td><td>JSON status: downloaded, expired, expiry timestamp.</td></tr>
+          <tr><td>GET</td><td><code>/s/&lt;code&gt;/</code></td><td>Short link that redirects to a download page.</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:18px">See the <a href="{% url 'api_reference' %}">API reference</a> for parameters and responses.</p>
+    </article>
+  </div>
+</section>
 {% endblock %}
