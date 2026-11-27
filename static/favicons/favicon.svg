@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" role="img" aria-label="Tempest">
+  <rect x="10" y="10" width="100" height="100" rx="22" fill="#8b5cf6" />
+  <rect width="100" height="100" rx="22" fill="#ffb000" />
+  <rect x="16" y="12" width="68" height="16" fill="#050506" />
+  <polygon points="36,28 64,28 54,46 68,46 38,72 46,54 32,54" fill="#050506" />
+  <g fill="#050506">
+    <rect x="34" y="77" width="9" height="9" />
+    <rect x="49" y="79" width="6" height="6" />
+    <rect x="61" y="82" width="4" height="4" />
+    <rect x="71" y="79" width="3" height="3" />
+  </g>
+</svg>
