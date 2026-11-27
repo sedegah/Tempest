@@ -51,18 +51,40 @@
           <span class="endpoint">/upload/</span>
         </div>
         <p>Upload one or more files with <code class="code-inline">multipart/form-data</code>. On success the response is a 302 redirect to the generated link page.</p>
-        <table class="tbl">
-          <thead>
-            <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>file</code></td><td>File, repeatable</td><td>One or more files. 100 MB total. Executables rejected.</td></tr>
-            <tr><td><code>password</code></td><td>String, optional</td><td>Locks the link behind a password. Three failures destroy the file.</td></tr>
-            <tr><td><code>encrypt</code></td><td>Boolean, optional</td><td>Fernet-encrypt the stored object with a per-file key.</td></tr>
-            <tr><td><code>expires_in_hours</code></td><td>Number</td><td>0.166, 1, 5, 24, 72 or 168.</td></tr>
-            <tr><td><code>max_downloads</code></td><td>Integer</td><td>1 to 100.</td></tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table class="tbl">
+            <thead>
+              <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Parameter"><code>file</code></td>
+                <td data-label="Type">File, repeatable</td>
+                <td data-label="Description">One or more files. 100 MB total. Executables rejected.</td>
+              </tr>
+              <tr>
+                <td data-label="Parameter"><code>password</code></td>
+                <td data-label="Type">String, optional</td>
+                <td data-label="Description">Locks the link behind a password. Three failures destroy the file.</td>
+              </tr>
+              <tr>
+                <td data-label="Parameter"><code>encrypt</code></td>
+                <td data-label="Type">Boolean, optional</td>
+                <td data-label="Description">Fernet-encrypt the stored object with a per-file key.</td>
+              </tr>
+              <tr>
+                <td data-label="Parameter"><code>expires_in_hours</code></td>
+                <td data-label="Type">Number</td>
+                <td data-label="Description">0.166, 1, 5, 24, 72 or 168.</td>
+              </tr>
+              <tr>
+                <td data-label="Parameter"><code>max_downloads</code></td>
+                <td data-label="Type">Integer</td>
+                <td data-label="Description">1 to 100.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <pre class="code">curl -X POST https://tempest-u-oiya.fly.dev/upload/ \
   -F "file=@contract.pdf" \
   -F "encrypt=true" \
@@ -77,17 +99,31 @@
           <span class="endpoint">/download/&lt;token&gt;/&lt;uuid&gt;/</span>
         </div>
         <p>The recipient-facing page. Validates the token and the link’s expiry, then either shows the download button or asks for the password.</p>
-        <table class="tbl">
-          <thead>
-            <tr><th>Status</th><th>Meaning</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>200</code></td><td>File is live. Password-protected links show the challenge first.</td></tr>
-            <tr><td><code>404</code></td><td>Unknown token or file record.</td></tr>
-            <tr><td><code>410</code></td><td>Expired, quota exhausted, or destroyed after failed passwords.</td></tr>
-            <tr><td><code>429</code></td><td>Rate limited (20 requests per minute per IP).</td></tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table class="tbl">
+            <thead>
+              <tr><th>Status</th><th>Meaning</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Status"><code>200</code></td>
+                <td data-label="Meaning">File is live. Password-protected links show the challenge first.</td>
+              </tr>
+              <tr>
+                <td data-label="Status"><code>404</code></td>
+                <td data-label="Meaning">Unknown token or file record.</td>
+              </tr>
+              <tr>
+                <td data-label="Status"><code>410</code></td>
+                <td data-label="Meaning">Expired, quota exhausted, or destroyed after failed passwords.</td>
+              </tr>
+              <tr>
+                <td data-label="Status"><code>429</code></td>
+                <td data-label="Meaning">Rate limited (20 requests per minute per IP).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="paper">
