@@ -37,15 +37,7 @@
         <dd>Hashed, non-sequential identifiers that stop people guessing links.</dd>
       </div>
     </dl>
-
-    <pre><b># settings.py</b>
-DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
-AWS_S3_ENDPOINT_URL = 'https://ACCOUNT_ID.r2.cloudflarestorage.com'
-DATABASE_ROUTER = 'tempest.routers.D1Router'
-
-<b>@shared_task</b>
-def purge_expired_files():
-    return "DELETED"</pre>
+    <p style="margin-top:40px"><a class="btn ghost" href="{% url 'documentation' %}">Read the documentation</a></p>
   </div>
 </section>
 {% endblock %}
