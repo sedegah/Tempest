@@ -17,6 +17,13 @@ CLOUDFLARE.md
 node_modules/
 .wrangler/
 .dev.vars
+.dev.vars.*
+wrangler.jsonc
+wrangler.json
+wrangler.toml
+**/wrangler.toml
+**/wrangler.jsonc
+**/wrangler.json
 public/
 pages-dist/
 worker-configuration.d.ts
