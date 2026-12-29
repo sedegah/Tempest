@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}500 — Internal Error | Tempest{% endblock %}
+{% block title %}500: Internal Error | Tempest{% endblock %}
 
 {% block content %}
 <div class="state" style="padding-top:56px">
@@ -12,7 +12,7 @@
     <div class="paper">
       <div class="numeral" aria-hidden="true">500</div>
       <h2 style="font-size:28px;margin-bottom:10px">Something broke on our side</h2>
-      <p>The server hit an unexpected error. Nothing was lost if you had already generated a link — give it another try in a moment.</p>
+      <p>The server hit an unexpected error. Nothing was lost if you had already generated a link. Give it another try in a moment.</p>
       <hr class="divider">
       <div class="state-actions">
         <a class="btn" href="{% url 'landing' %}">Back to Tempest</a>

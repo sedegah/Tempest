@@ -1,83 +1,66 @@
 # Tempest — Secure File Sharing with Self-Destruct Links
 
-[![Django](https://img.shields.io/badge/Django-5.0+-092e20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
-[![Cloudflare R2](https://img.shields.io/badge/Cloudflare-R2-f38020?style=for-the-badge&logo=cloudflare)](https://www.cloudflare.com/products/r2/)
-[![Encryption](https://img.shields.io/badge/AES--256-Fernet-blue?style=for-the-badge&logo=lock)](https://cryptography.io/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=for-the-badge&logo=cloudflare)](https://workers.cloudflare.com/)
+[![Cloudflare D1](https://img.shields.io/badge/Cloudflare-D1-f38020?style=for-the-badge&logo=cloudflare)](https://developers.cloudflare.com/d1/)
+[![Cloudflare R2](https://img.shields.io/badge/Cloudflare-R2-f38020?style=for-the-badge&logo=cloudflare)](https://developers.cloudflare.com/r2/)
+[![Encryption](https://img.shields.io/badge/AES--256--GCM-Web%20Crypto-blue?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto)
 
-**Tempest** is a privacy-first, ephemeral file-sharing platform designed for maximum security and minimal footprint. Built on Django and Cloudflare R2, it provides a "Snapchat for files" experience where every link is a ticking clock.
+**Tempest** is a privacy-first, ephemeral file-sharing platform running 100% natively on **Cloudflare Workers**, **Cloudflare D1**, **Cloudflare R2**, and **Workers Static Assets**.
+
+**Live URL:** https://tempest-frontend.sedegahkimathi.workers.dev
 
 ---
 
 ## Features
 
-- **AES-256 Encryption**: Every file is encrypted on-the-fly using unique keys that never touch long-term storage.
-- **Self-Destruct Links**: Files automatically vanish based on your rules — one-time downloads or customizable timer limits (1hr - 7days).
-- **Cloudflare R2 Storage**: Globally distributed, high-performance object storage with zero egress fees.
-- **Live Access Logs**: Real-time auditing of file lifecycle, from encrypted upload to permanent destruction.
-- **Password Protection**: Optional second layer of defense with industry-standard hashing.
-- **Celery Automation**: Asynchronous background workers for guaranteed data purging and cache management.
+- **AES-256-GCM Envelope Encryption**: Optional on-the-fly encryption using Web Crypto with a unique random 256-bit key and 96-bit IV per file (bound to the file ID via AAD). Each per-file key is wrapped with an HKDF-SHA256 Key Encryption Key derived from an isolated Cloudflare Worker secret (`SECRET_KEY`); only the encrypted wrapped key is stored in D1 alongside file metadata, and it is purged on expiry or final download.
+- **Self-Destruct Links**: Files automatically vanish immediately after their final allowed download or when the expiry window (10 min – 7 days) is reached.
+- **Password Protection**: PBKDF2-SHA256 password hashing (100,000 iterations) with HMAC-signed `HttpOnly; SameSite=Strict` session cookies and a 15-minute per-IP temporary lockout after 3 failed guesses (never destroys the file).
+- **Short Links**: Clean `/s/<code>/` redirect links with inherited expiry and download limits.
+- **Multi-File Uploads**: Automatic `ZIP_STORED` bundling in pure TypeScript.
+- **Automated Cron Sweeper**: Built-in `*/5 * * * *` Cloudflare Cron Trigger purges expired D1 records and R2 objects (plus any orphaned objects older than 7 days).
 
 ---
 
 ## Tech Stack
 
-- **Core**: Django 5.0+, Python 3.10+
-- **Storage**: Cloudflare R2 (S3 Compatible API)
-- **Database**: SQLite (Local) / Cloudflare D1 (Edge)
-- **Task Queue**: Celery + Redis
-- **Security**: Cryptography (Fernet), Django Ratelimit
-- **Deployment**: Render / Docker
+- **Runtime & Hosting**: Cloudflare Workers + Workers Static Assets (`tempest-frontend`)
+- **Database**: Cloudflare D1 (`tempest-db`)
+- **Object Storage**: Cloudflare R2 (`tempest-fileshare`)
+- **Cryptography**: Web Crypto API (AES-256-GCM, PBKDF2-SHA256, HMAC-SHA256)
+- **Language**: TypeScript
 
 ---
 
-## Quick Start
+## Local Development & Deployment
 
-### 1. Clone the Repository
+### 1. Install Dependencies
 ```bash
-git clone https://github.com/sedegah/tempest.git
-cd tempest
+npm install
 ```
 
-### 2. Set Up Environment
-Create a `.env` file based on `.env.example`:
-
+### 2. Configure Local Secret
+Create a `.dev.vars` file:
 ```env
-# Cloudflare R2
-CLOUDFLARE_R2_ACCOUNT_ID="your_account_id"
-CLOUDFLARE_R2_SECRET_ACCESS_KEY="your_api_token"
-CLOUDFLARE_R2_STORAGE_BUCKET_NAME="tempest-fileshare"
-CLOUDFLARE_R2_PUBLIC_URL="https://pub-your-id.r2.dev"
-
-# Django
-SECRET_KEY="your_django_secret_key"
-DEBUG=True
-ALLOWED_HOSTS="localhost,127.0.0.1"
+SECRET_KEY="your-local-dev-secret"
 ```
 
-### 3. Install Dependencies
+### 3. Build & Run Locally
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows use `venv\Scripts\activate`
-pip install -r requirements.txt
+npm run dev
 ```
 
-### 4. Initialize Database
+### 4. Deploy to Cloudflare
 ```bash
-python manage.py migrate
-python manage.py runserver
+npx wrangler secret put SECRET_KEY   # one-time setup
+npm run deploy
 ```
-
----
-
-## Architecture
-
-Tempest uses a decoupled architecture where the Django backend serves as the orchestration layer for Cloudflare's edge services. Files are streamed directly through a custom storage backend that handles on-the-fly encryption/decryption, ensuring that the raw data is never persisted in a vulnerable state.
 
 ---
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License.
 
 ---
 

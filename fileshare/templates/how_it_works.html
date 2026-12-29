@@ -37,10 +37,10 @@
       </div>
       <div>
         <dt><em>2</em></dt>
-        <dd><b class="step-title">Get a unique link</b>Django creates a UUID-based link with the expiry you set and hands it back to share.</dd>
+        <dd><b class="step-title">Get a unique link</b>Tempest creates a UUID-based link with an HMAC-SHA256 token and the expiry you set, then hands it back to share.</dd>
         <dd>
           <ul>
-            <li>SHA-256 obfuscated token</li>
+            <li>HMAC-SHA256 obfuscated token</li>
             <li>Expiry time set</li>
             <li>Optional password</li>
           </ul>
@@ -59,7 +59,7 @@
       </div>
       <div>
         <dt><em>4</em></dt>
-        <dd><b class="step-title">Destruct and log</b>The link is invalidated at once. Celery deletes expired files from storage and the database.</dd>
+        <dd><b class="step-title">Destruct and log</b>The link is invalidated at once. Final downloads purge immediately, and a scheduled Cron Trigger sweeps any expired files from storage and the database.</dd>
         <dd>
           <ul>
             <li>Link invalidated instantly</li>

@@ -7,14 +7,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#141418">
   <meta name="description" content="{% block description %}Tempest shares files through links that expire, lock with a password, or die after one download. Optional AES-256 encryption, then deleted for real.{% endblock %}">
-  <title>{% block title %}Tempest: files that delete themselves{% endblock %}</title>
+  <title>{% block title %}Tempest{% endblock %}</title>
 
-  <link rel="icon" type="image/svg+xml" href="{% static 'favicons/favicon.svg' %}?v=5">
-  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicons/favicon-32x32.png' %}?v=5">
-  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicons/favicon-16x16.png' %}?v=5">
-  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicons/apple-touch-icon.png' %}?v=5">
-  <link rel="manifest" href="{% static 'favicons/site.webmanifest' %}?v=5">
-  <link rel="shortcut icon" href="{% static 'favicons/favicon.ico' %}?v=5">
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicons/favicon.svg' %}?v=8">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicons/favicon-32x32.png' %}?v=8">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicons/favicon-16x16.png' %}?v=8">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicons/apple-touch-icon.png' %}?v=8">
+  <link rel="manifest" href="{% static 'favicons/site.webmanifest' %}?v=8">
+  <link rel="shortcut icon" href="{% static 'favicons/favicon.ico' %}?v=8">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,7 +144,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      padding: 18px 0;
+      padding: clamp(12px, 1.8vh, 18px) 0;
     }
 
     .logo {
@@ -278,18 +278,18 @@
     }
 
     .pg {
-      padding: 50px 0 70px;
+      padding: clamp(28px, 4.5vh, 48px) 0 clamp(32px, 5.5vh, 60px);
     }
 
     .pg h1 {
-      font-size: clamp(52px, 8.5vw, 124px);
-      margin-bottom: 26px;
+      font-size: clamp(38px, min(6.8vw, 10.5vh), 108px);
+      margin-bottom: clamp(14px, 2.4vh, 24px);
     }
 
     .lead,
     .sub {
-      max-width: 40ch;
-      font-size: 22px;
+      max-width: 44ch;
+      font-size: clamp(16px, min(1.5vw, 2.35vh), 21px);
       color: var(--mute);
     }
 
@@ -321,10 +321,21 @@
     /* ---------- hero ---------- */
     .hero {
       display: grid;
-      grid-template-columns: 1.25fr .75fr;
-      gap: 40px;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+      gap: clamp(24px, 3.2vw, 44px);
       align-items: center;
-      padding: 40px 0 90px;
+      min-height: min(calc(100svh - 76px), 840px);
+      padding: clamp(14px, 2.8vh, 38px) 0 clamp(22px, 4.5vh, 60px);
+    }
+
+    .hero h1 {
+      font-size: clamp(44px, min(7.2vw, 11.5vh), 124px);
+      line-height: .88;
+    }
+
+    .hero .sub {
+      font-size: clamp(16px, min(1.5vw, 2.35vh), 21px);
+      margin: clamp(16px, 2.8vh, 30px) 0 clamp(18px, 3vh, 32px);
     }
 
     .sub {
@@ -333,8 +344,15 @@
 
     .cta {
       display: flex;
-      gap: 18px;
+      gap: clamp(12px, 1.4vw, 18px);
       flex-wrap: wrap;
+    }
+
+    @media (min-width: 901px) and (max-height: 700px) {
+      .hero .btn {
+        padding: 13px 24px;
+        font-size: 16px;
+      }
     }
 
     /* ---------- demo card ---------- */
@@ -342,7 +360,7 @@
       position: relative;
       justify-self: center;
       width: 100%;
-      max-width: 380px;
+      max-width: clamp(270px, min(32vw, 48vh), 380px);
       transform: rotate(3deg);
     }
 
@@ -350,7 +368,7 @@
       background: var(--paper);
       color: var(--ink);
       border-radius: 14px;
-      padding: 26px;
+      padding: clamp(18px, 2.6vh, 26px);
       box-shadow: 10px 10px 0 var(--sh);
     }
 
@@ -362,26 +380,26 @@
     }
 
     .ficon {
-      width: 52px;
-      height: 64px;
+      width: clamp(40px, 4.5vh, 52px);
+      height: clamp(50px, 5.8vh, 64px);
       background: var(--bg);
       border-radius: 6px 16px 6px 6px;
       flex: none;
     }
 
     .fname {
-      font: 800 22px/1.1 var(--d);
+      font: 800 clamp(18px, 1.6vw, 22px)/1.1 var(--d);
     }
 
     .fmeta {
-      font-size: 15px;
+      font-size: clamp(13px, 1.15vw, 15px);
       color: var(--ink-soft);
     }
 
     .clock {
-      font: 800 88px/1 var(--d);
+      font: 800 clamp(54px, min(6.2vw, 10vh), 88px)/1 var(--d);
       letter-spacing: -.04em;
-      margin: 22px 0 6px;
+      margin: clamp(12px, 2vh, 22px) 0 6px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -404,12 +422,12 @@
     .chips {
       display: flex;
       gap: 8px;
-      margin-top: 18px;
+      margin-top: clamp(12px, 2vh, 18px);
       flex-wrap: wrap;
     }
 
     .chips span {
-      font-size: 14px;
+      font-size: clamp(12px, 1.1vw, 14px);
       font-weight: 700;
       border: 2px solid var(--ink);
       border-radius: 99px;
@@ -450,7 +468,7 @@
     }
 
     .dead b {
-      font: 800 130px/.9 var(--d);
+      font: 800 clamp(84px, min(9vw, 14vh), 130px)/.9 var(--d);
       color: var(--bolt);
       letter-spacing: -.04em;
     }
@@ -468,7 +486,7 @@
 
     /* ---------- sections ---------- */
     section {
-      padding: 90px 0;
+      padding: clamp(44px, 7vh, 84px) 0;
       border-top: 2px solid var(--line);
     }
 
@@ -477,10 +495,10 @@
     }
 
     h2 {
-      font: 800 clamp(44px, 7vw, 100px)/.9 var(--d);
+      font: 800 clamp(34px, min(5.4vw, 8vh), 84px)/.92 var(--d);
       letter-spacing: -.04em;
       max-width: 14ch;
-      margin-bottom: 50px;
+      margin-bottom: clamp(24px, 4.2vh, 44px);
     }
 
     .list {
@@ -490,20 +508,20 @@
     .list>div {
       display: grid;
       grid-template-columns: 1fr 1.2fr;
-      gap: 30px;
-      padding: 26px 0;
+      gap: clamp(14px, 2.5vw, 30px);
+      padding: clamp(16px, 2.4vh, 24px) 0;
       border-bottom: 2px solid var(--paper);
       align-items: baseline;
     }
 
     .list dt {
-      font: 800 clamp(28px, 3.6vw, 48px)/1 var(--d);
+      font: 800 clamp(22px, min(2.8vw, 4.2vh), 40px)/1.05 var(--d);
       letter-spacing: -.03em;
     }
 
     .list dd {
       color: var(--mute);
-      font-size: 20px;
+      font-size: clamp(16px, 1.35vw, 19px);
       max-width: 48ch;
     }
 
@@ -511,7 +529,7 @@
       list-style: none;
       padding: 0;
       margin-top: 14px;
-      font-size: 17px;
+      font-size: clamp(15px, 1.2vw, 17px);
       color: var(--paper);
     }
 
@@ -530,11 +548,11 @@
     }
 
     .seq>div {
-      grid-template-columns: 150px 1fr 1fr;
+      grid-template-columns: clamp(72px, 9vw, 130px) 1fr 1fr;
     }
 
     .seq em {
-      font: 800 120px/.8 var(--d);
+      font: 800 clamp(56px, min(7.5vw, 10vh), 104px)/.8 var(--d);
       font-style: normal;
       letter-spacing: -.05em;
       color: var(--bolt);
@@ -542,15 +560,15 @@
 
     .steps {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(16px, 2vw, 24px);
     }
 
     .step {
       background: var(--ink);
-      padding: 32px;
+      padding: clamp(20px, 2.8vw, 30px);
       border-radius: 14px;
-      min-height: 260px;
+      min-height: clamp(200px, 28vh, 250px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -559,24 +577,24 @@
     .step:nth-child(2) {
       background: var(--bolt);
       color: var(--ink);
-      margin-top: 40px;
+      margin-top: clamp(18px, 3vh, 36px);
     }
 
     .step:nth-child(3) {
       background: var(--arc);
       color: var(--ink);
-      margin-top: 80px;
+      margin-top: clamp(36px, 6vh, 72px);
     }
 
     .step em {
-      font: 800 110px/.8 var(--d);
+      font: 800 clamp(64px, min(7vw, 11vh), 98px)/.8 var(--d);
       font-style: normal;
       letter-spacing: -.05em;
     }
 
     .step h3 {
-      font: 800 32px/1 var(--d);
-      margin: 24px 0 8px;
+      font: 800 clamp(24px, 2.2vw, 30px)/1 var(--d);
+      margin: clamp(14px, 2.2vh, 22px) 0 8px;
       letter-spacing: -.02em;
     }
 
@@ -588,13 +606,13 @@
     .tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: clamp(10px, 1.2vw, 14px);
     }
 
     .tags span {
-      font: 800 clamp(24px, 3.6vw, 50px)/1 var(--d);
+      font: 800 clamp(18px, min(2.8vw, 4.5vh), 42px)/1 var(--d);
       letter-spacing: -.03em;
-      padding: 14px 26px;
+      padding: clamp(10px, 1.4vh, 14px) clamp(16px, 2vw, 24px);
       border-radius: 99px;
       box-shadow: inset 0 0 0 3px var(--paper);
     }
@@ -608,11 +626,11 @@
     pre {
       background: var(--ink);
       color: var(--mute);
-      padding: 28px;
+      padding: clamp(18px, 2.4vw, 26px);
       border-radius: 14px;
       overflow-x: auto;
-      font: 15px/1.7 ui-monospace, Menlo, Consolas, monospace;
-      margin-top: 40px;
+      font: 14px/1.65 ui-monospace, Menlo, Consolas, monospace;
+      margin-top: clamp(24px, 3.5vh, 36px);
     }
 
     pre b {
@@ -622,12 +640,12 @@
 
     details {
       border-bottom: 2px solid var(--line);
-      padding: 22px 0;
+      padding: clamp(14px, 2.2vh, 20px) 0;
     }
 
     summary {
       cursor: pointer;
-      font: 800 clamp(22px, 2.8vw, 34px)/1.1 var(--d);
+      font: 800 clamp(18px, min(2.1vw, 3.2vh), 30px)/1.15 var(--d);
       letter-spacing: -.02em;
       list-style: none;
       display: flex;
@@ -651,8 +669,9 @@
     }
 
     details p {
-      margin-top: 14px;
+      margin-top: 12px;
       color: var(--mute);
+      font-size: clamp(15px, 1.25vw, 18px);
       max-width: 62ch;
     }
 
@@ -665,24 +684,24 @@
     .who {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 26px;
+      gap: clamp(18px, 2.2vw, 26px);
       align-items: center;
     }
 
     .who i {
-      width: 90px;
-      height: 90px;
+      width: clamp(64px, 7vh, 84px);
+      height: clamp(64px, 7vh, 84px);
       border-radius: 50%;
       background: var(--bolt);
       color: var(--ink);
       display: grid;
       place-content: center;
-      font: 800 48px var(--d);
+      font: 800 clamp(34px, 4.2vh, 44px) var(--d);
       font-style: normal;
     }
 
     .who b {
-      font: 800 30px var(--d);
+      font: 800 clamp(22px, 2.2vw, 28px) var(--d);
     }
 
     .who span {
@@ -698,7 +717,7 @@
 
     .final h2 {
       max-width: none;
-      margin-bottom: 40px;
+      margin-bottom: clamp(24px, 3.6vh, 36px);
     }
 
     .final .btn {
@@ -716,7 +735,7 @@
       background: var(--paper);
       color: var(--ink);
       border-radius: 16px;
-      padding: 34px;
+      padding: clamp(22px, 2.8vw, 32px);
       box-shadow: 9px 9px 0 var(--sh);
     }
 
@@ -750,8 +769,8 @@
 
     .split {
       display: grid;
-      grid-template-columns: 1.5fr .8fr;
-      gap: 32px;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr);
+      gap: clamp(20px, 2.6vw, 32px);
       align-items: start;
     }
 
@@ -981,7 +1000,7 @@
       background: var(--paper);
       color: var(--ink);
       border-radius: 16px;
-      padding: 28px;
+      padding: clamp(20px, 2.4vw, 28px);
       box-shadow: 9px 9px 0 var(--sh);
       position: sticky;
       top: 20px;
@@ -989,7 +1008,7 @@
 
     .score b {
       display: block;
-      font: 800 100px/.9 var(--d);
+      font: 800 clamp(64px, min(7vw, 10vh), 94px)/.9 var(--d);
       letter-spacing: -.04em;
     }
 
@@ -1295,7 +1314,7 @@
     /* ---------- footer ---------- */
     footer {
       background: var(--ink);
-      padding: 56px 0 30px;
+      padding: clamp(36px, 5.5vh, 54px) 0 clamp(22px, 3vh, 30px);
       color: var(--mute);
       font-size: 16px;
       margin-top: 0;
@@ -1304,8 +1323,8 @@
     .fg {
       display: grid;
       grid-template-columns: 1.4fr 1fr 1fr 1fr;
-      gap: 30px;
-      margin-bottom: 36px;
+      gap: clamp(20px, 2.6vw, 30px);
+      margin-bottom: clamp(24px, 3.5vh, 36px);
     }
 
     .fg h4 {
@@ -1324,6 +1343,10 @@
     }
 
     .fg .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0;
       font-size: 24px;
       margin-bottom: 14px;
       color: var(--paper);
@@ -1410,6 +1433,10 @@
       .up,
       .split {
         grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: 0;
       }
 
       .up .score {
@@ -1640,7 +1667,7 @@
   <div class="wrap">
     <header class="site-head">
       <a class="logo" href="{% url 'landing' %}" aria-label="Tempest home">
-        <svg viewBox="0 0 112 112" aria-hidden="true"><rect x="10" y="10" width="100" height="100" rx="22" fill="#8b5cf6" /><rect width="100" height="100" rx="22" fill="#ffb000" /><rect x="16" y="12" width="68" height="16" fill="#050506" /><polygon points="36,28 64,28 54,46 68,46 38,72 46,54 32,54" fill="#050506" /><g fill="#050506"><rect x="34" y="77" width="9" height="9" /><rect x="49" y="79" width="6" height="6" /><rect x="61" y="82" width="4" height="4" /><rect x="71" y="79" width="3" height="3" /></g></svg>Tempest
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M33.0 79.4A34 34 0 0 1 55.9 16.5" stroke="#FFB000" stroke-width="24" /><path d="M67.0 20.6A34 34 0 0 1 84.0 51.2" stroke="#F2EEE6" stroke-width="24" /><path d="M83.0 58.2A34 34 0 0 1 70.0 77.5" stroke="#F2EEE6" stroke-width="17" /><path d="M63.8 81.1A34 34 0 0 1 51.2 84.0" stroke="#F2EEE6" stroke-width="10" /></svg>Tempest
       </a>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">
@@ -1667,9 +1694,9 @@
       <div class="fg">
         <div class="fg-brand">
           <a class="logo" href="{% url 'landing' %}" aria-label="Tempest home">
-            <svg viewBox="0 0 112 112" aria-hidden="true"><rect x="10" y="10" width="100" height="100" rx="22" fill="#8b5cf6" /><rect width="100" height="100" rx="22" fill="#ffb000" /><rect x="16" y="12" width="68" height="16" fill="#050506" /><polygon points="36,28 64,28 54,46 68,46 38,72 46,54 32,54" fill="#050506" /><g fill="#050506"><rect x="34" y="77" width="9" height="9" /><rect x="49" y="79" width="6" height="6" /><rect x="61" y="82" width="4" height="4" /><rect x="71" y="79" width="3" height="3" /></g></svg>Tempest
+            <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M33.0 79.4A34 34 0 0 1 55.9 16.5" stroke="#FFB000" stroke-width="24" /><path d="M67.0 20.6A34 34 0 0 1 84.0 51.2" stroke="#F2EEE6" stroke-width="24" /><path d="M83.0 58.2A34 34 0 0 1 70.0 77.5" stroke="#F2EEE6" stroke-width="17" /><path d="M63.8 81.1A34 34 0 0 1 51.2 84.0" stroke="#F2EEE6" stroke-width="10" /></svg>Tempest
           </a>
-          <p>Self-destructing file sharing with Django and Cloudflare. Files that vanish in a flash.</p>
+          <p>Share files that delete themselves. No accounts, no leftovers. Gone when you say so.</p>
           <a href="mailto:sedegahkim@gmail.com">sedegahkim@gmail.com</a>
         </div>
         <div>

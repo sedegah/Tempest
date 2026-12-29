@@ -76,7 +76,7 @@
       <h2 id="sending">Sending a file</h2>
       <p>No account, no sign-up. Open the upload page, pick your file and choose how long the link should live and how many times it can be downloaded. You can add encryption or a password before you send it.</p>
       <ol>
-        <li><strong>Choose the file.</strong> Drag it onto the page or browse. You can select several files at once — they arrive as a single archive.</li>
+        <li><strong>Choose the file.</strong> Drag it onto the page or browse. You can select several files at once, and they arrive as a single archive.</li>
         <li><strong>Set the rules.</strong> Pick an expiry from 10 minutes to 7 days, and a download limit from 1 to 100.</li>
         <li><strong>Add protection.</strong> Turn on encryption, set a password, or both.</li>
         <li><strong>Share the link.</strong> Copy it from the next page and send it however you like.</li>
@@ -90,27 +90,26 @@
       <h2 id="expiry">Expiry and download limits</h2>
       <p>Every link has two independent limits, whichever arrives first:</p>
       <ul>
-        <li><strong>Time.</strong> The link dies at the expiry the sender chose — 10 minutes, 1 hour, 5 hours, 24 hours, 3 days or 7 days.</li>
+        <li><strong>Time.</strong> The link dies at the expiry the sender chose: 10 minutes, 1 hour, 5 hours, 24 hours, 3 days or 7 days.</li>
         <li><strong>Downloads.</strong> The link dies after 1 to 100 completed downloads.</li>
       </ul>
       <p>Nothing can extend a link. If it has expired, the sender has to upload the file again.</p>
 
       <h2 id="protection">Encryption and passwords</h2>
-      <p>Encryption is on by default; the sender can switch it off before uploading. When enabled, the file is stored in a form that cannot be read without its key, and is only decrypted while it is being delivered.</p>
-      <p>A password adds a second lock. Tempest gives the recipient three attempts. After the third wrong password the file is destroyed immediately, so brute-forcing it is pointless.</p>
+      <p>Encryption is on by default; the sender can switch it off before uploading. When enabled, each file is encrypted with a unique random AES-256-GCM key. That key is itself wrapped with a separate server secret before the wrapped key is saved in the database, and the file is only decrypted in memory while it is being delivered.</p>
+      <p>A password adds a second lock, hashed with PBKDF2-SHA256. After three wrong guesses from the same connection, password entry is temporarily locked for 15 minutes, slowing down guessing without ever destroying your file.</p>
 
       <h2 id="deletion">What deletion means</h2>
-      <p>When a link expires or reaches its limit, the file is removed from storage and its record is deleted. There are no backups and no recovery. This is the whole point of Tempest.</p>
-      <p>Deletion also happens if a password is entered incorrectly three times.</p>
+      <p>When a link expires or reaches its download limit, the file is removed from storage and its database record (including any wrapped encryption key) is deleted. There are no backups and no recovery. This is the whole point of Tempest.</p>
 
       <h2 id="limits">File size and types</h2>
       <p>An upload can be up to 100 MB in total, across one or several files. Executable files are blocked for safety: .exe, .bat, .sh, .bin, .cmd and .msi.</p>
 
       <h2 id="troubleshooting">If something goes wrong</h2>
       <ul>
-        <li><strong>“This link is dead.”</strong> The file expired, hit its download limit, or was locked after failed passwords. Ask the sender for a new upload.</li>
+        <li><strong>“This link is dead.”</strong> The file expired or hit its download limit. Ask the sender for a new upload.</li>
         <li><strong>“Processing…”</strong> Large files take a few seconds to encrypt and store. The page refreshes itself; if not, refresh it once more.</li>
-        <li><strong>A password is rejected.</strong> Check capitals and spacing. Remember that three failures destroy the file, so ask the sender to confirm the password before guessing again.</li>
+        <li><strong>A password is rejected.</strong> Check capitals and spacing. Three wrong guesses pause entry for 15 minutes for your connection, while keeping the file intact.</li>
         <li><strong>An upload fails.</strong> Check that the total is under 100 MB, that the file type is allowed, and that your connection stayed up.</li>
         <li><strong>“Too many requests.”</strong> The service is rate limiting repeated attempts. Wait a minute or two and try again.</li>
       </ul>

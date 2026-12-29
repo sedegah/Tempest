@@ -65,12 +65,12 @@
               <tr>
                 <td data-label="Parameter"><code>password</code></td>
                 <td data-label="Type">String, optional</td>
-                <td data-label="Description">Locks the link behind a password. Three failures destroy the file.</td>
+                <td data-label="Description">Locks the link behind a PBKDF2-SHA256 password. Three wrong guesses trigger a 15-minute per-IP lockout.</td>
               </tr>
               <tr>
                 <td data-label="Parameter"><code>encrypt</code></td>
                 <td data-label="Type">Boolean, optional</td>
-                <td data-label="Description">Fernet-encrypt the stored object with a per-file key.</td>
+                <td data-label="Description">Envelope-encrypt the stored object with a per-file AES-256-GCM key.</td>
               </tr>
               <tr>
                 <td data-label="Parameter"><code>expires_in_hours</code></td>
@@ -115,11 +115,11 @@
               </tr>
               <tr>
                 <td data-label="Status"><code>410</code></td>
-                <td data-label="Meaning">Expired, quota exhausted, or destroyed after failed passwords.</td>
+                <td data-label="Meaning">Expired or download quota exhausted.</td>
               </tr>
               <tr>
                 <td data-label="Status"><code>429</code></td>
-                <td data-label="Meaning">Rate limited (20 requests per minute per IP).</td>
+                <td data-label="Meaning">Rate limited (20 requests/min per IP) or 15-minute password cooldown active.</td>
               </tr>
             </tbody>
           </table>

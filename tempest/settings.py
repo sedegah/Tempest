@@ -8,10 +8,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-=6z01d@l62utez2f%=+2*hdf$z*35n@=1d%xhk*3r_72(9a^+w'
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
-if 'RENDER_EXTERNAL_HOSTNAME' in os.environ:
-    ALLOWED_HOSTS.append(os.environ.get('RENDER_EXTERNAL_HOSTNAME'))
-if 'FLY_APP_NAME' in os.environ:
-    ALLOWED_HOSTS.append(f"{os.environ.get('FLY_APP_NAME')}.fly.dev")
 
 INSTALLED_APPS = [
     'django.contrib.sessions',
@@ -47,12 +43,12 @@ if SECURE_SSL_REDIRECT:
     SECURE_HSTS_PRELOAD = True
 
 CORS_ALLOWED_ORIGINS = [
-    "https://tempest-u-oiya.fly.dev",
+    "https://tempest-frontend.sedegahkimathi.workers.dev",
 ]
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://tempest-u-oiya.fly.dev",
+    "https://tempest-frontend.sedegahkimathi.workers.dev",
 ]
 
 ROOT_URLCONF = 'tempest.urls'

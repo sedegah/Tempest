@@ -17,10 +17,10 @@
       <p>We collect the minimum needed to run the service: the files you upload (encrypted if you choose), your IP address for rate limiting and abuse prevention, a user agent string for access logs, and temporary session data used to unlock password-protected files.</p>
 
       <h2>2. Encryption and security</h2>
-      <p>Optional file encryption uses the Python <code>cryptography</code> library (Fernet, authenticated encryption). Each file gets its own key. Passwords are never stored in plain text; they are hashed with Werkzeug’s password hashing before being saved.</p>
+      <p>Optional file encryption uses Web Crypto <code>AES-256-GCM</code> authenticated encryption. Each file gets a unique random 256-bit key bound to the file ID. That key is wrapped with an HKDF-SHA256 master key derived from an isolated Cloudflare Worker secret before the wrapped key is stored in Cloudflare D1, so neither file storage nor the database alone can decrypt a file. Passwords are never stored in plain text; they are hashed with PBKDF2-SHA256 (100,000 iterations) with a random salt.</p>
 
       <h2>3. Data retention</h2>
-      <p>Files are deleted automatically when they expire or when the download limit is reached. Deleting a file removes the object from Cloudflare R2 and deletes its database record. No backups are kept after deletion. A link locked by three failed password attempts is destroyed immediately.</p>
+      <p>Files are deleted automatically when they expire or immediately after the final allowed download. Deleting a file removes the object from Cloudflare R2 and deletes its database record (including any wrapped key). No backups are kept after deletion. Three failed password guesses trigger a 15-minute per-IP cooldown without deleting the file.</p>
 
       <h2>4. Third-party services</h2>
       <p>Files and metadata are stored with Cloudflare (R2 and, in production, D1). Cloudflare’s own security and privacy terms apply to that infrastructure. Tempest does not sell data or run advertising trackers.</p>

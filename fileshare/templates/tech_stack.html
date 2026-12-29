@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Tech Stack | Tempest{% endblock %}
-{% block description %}Django, Cloudflare R2, D1, Fernet encryption and Celery: a decoupled stack for fast delivery and guaranteed deletion.{% endblock %}
+{% block description %}Cloudflare Workers, R2, D1, Web Crypto AES-256-GCM envelope encryption and Cron Triggers: a serverless edge stack for fast delivery and guaranteed deletion.{% endblock %}
 
 {% block content %}
 <div class="wrap pg">
@@ -13,8 +13,8 @@
   <div class="wrap">
     <dl class="list">
       <div>
-        <dt>Django 5.0</dt>
-        <dd>The core backend, with built-in protection against common web vulnerabilities.</dd>
+        <dt>Cloudflare Workers</dt>
+        <dd>Serverless TypeScript runtime at the edge, serving uploads, downloads and routing with near-zero cold starts.</dd>
       </div>
       <div>
         <dt>Cloudflare R2</dt>
@@ -22,19 +22,19 @@
       </div>
       <div>
         <dt>Cloudflare D1</dt>
-        <dd>Serverless SQL at the edge for file metadata and audit trails.</dd>
+        <dd>Serverless SQL at the edge for file metadata, wrapped keys and audit trails.</dd>
       </div>
       <div>
-        <dt>AES-256 (Fernet)</dt>
-        <dd>Authenticated encryption, so files stay unreadable even if storage is compromised.</dd>
+        <dt>AES-256-GCM (Web Crypto)</dt>
+        <dd>Envelope-encrypted files: each upload gets a unique 256-bit key wrapped by an HKDF-SHA256 master key derived from an isolated Worker secret.</dd>
       </div>
       <div>
-        <dt>Celery + Redis</dt>
-        <dd>Background workers for cleanup, logging and heavy crypto work.</dd>
+        <dt>Cron Triggers</dt>
+        <dd>Scheduled edge sweepers every 5 minutes, paired with instant purge on a file’s final download.</dd>
       </div>
       <div>
         <dt>Secure tokens</dt>
-        <dd>Hashed, non-sequential identifiers that stop people guessing links.</dd>
+        <dd>HMAC-SHA256 obfuscated identifiers and CSPRNG short codes that stop link guessing.</dd>
       </div>
     </dl>
     <p style="margin-top:40px"><a class="btn ghost" href="{% url 'documentation' %}">Read the documentation</a></p>

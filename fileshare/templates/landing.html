@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Tempest: files that delete themselves{% endblock %}
+{% block title %}Tempest{% endblock %}
 {% block description %}Tempest shares files through links that expire, lock with a password, or die after one download. Optional AES-256 encryption, then deleted for real.{% endblock %}
 
 {% block content %}
@@ -57,7 +57,7 @@
       </div>
       <div>
         <dt>Automatic deletion</dt>
-        <dd>Celery workers purge expired files from storage and the database.</dd>
+        <dd>Files are purged immediately after their final download, and a scheduled edge sweeper clears anything that expires.</dd>
       </div>
     </dl>
     <p style="margin-top:36px"><a class="btn ghost" href="{% url 'features' %}">All features</a></p>
@@ -102,7 +102,7 @@
     </details>
     <details>
       <summary>How is encryption handled?</summary>
-      <p>Encryption is optional. It uses the Python cryptography library (Fernet). A unique key is generated per file, stored in the database, and used to decrypt the file as it’s served.</p>
+      <p>Encryption is optional and on by default. Each file gets its own random AES-256-GCM key (via Web Crypto), bound to the file ID. That key is itself encrypted with a server-side master secret before the wrapped key is stored in the database, so neither storage nor the database alone can read your file. Once the file expires or hits its download limit, both the file and its wrapped key are permanently deleted.</p>
     </details>
     <details>
       <summary>What is the maximum file size?</summary>
@@ -114,7 +114,7 @@
     </details>
     <details>
       <summary>What if I enter the wrong password?</summary>
-      <p>You get 3 attempts. After the third failure, the file is destroyed to stop brute-force guessing.</p>
+      <p>You get 3 attempts per 15 minutes from your connection. After the third wrong guess, password entry is temporarily paused for 15 minutes to stop brute-forcing. Your file itself is never deleted by a wrong guess.</p>
     </details>
     <details>
       <summary>Is the data really gone after deletion?</summary>

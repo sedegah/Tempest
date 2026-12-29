@@ -13,11 +13,11 @@
   <div class="wrap">
     <dl class="list">
       <div>
-        <dt>AES-256 encryption</dt>
-        <dd>Files are unreadable without the key that Tempest generates for them.
+        <dt>AES-256-GCM encryption</dt>
+        <dd>Files are encrypted with a unique key per file, wrapped with a separate server secret before metadata is stored.
           <ul>
-            <li>Fernet authenticated encryption, a key per file</li>
-            <li>Optional password protection</li>
+            <li>AES-256-GCM authenticated encryption (Web Crypto)</li>
+            <li>Per-file keys wrapped with HKDF-SHA256</li>
             <li>Decryption happens only while the file is served</li>
           </ul>
         </dd>
@@ -28,7 +28,7 @@
           <ul>
             <li>Expiry from 10 minutes to 7 days</li>
             <li>One-time download limits, up to 100</li>
-            <li>Automatic cleanup with Celery</li>
+            <li>Instant purge on final download + 5-minute Cron sweeper</li>
           </ul>
         </dd>
       </div>
@@ -47,8 +47,8 @@
         <dd>See the whole life of a file, from first access to final deletion.
           <ul>
             <li>Real-time access logging</li>
-            <li>Lockout after 3 failed password attempts</li>
-            <li>Deletion confirmation</li>
+            <li>15-minute temporary lockout after 3 wrong passwords</li>
+            <li>Automatic deletion on expiry or quota</li>
           </ul>
         </dd>
       </div>
@@ -60,11 +60,11 @@
   <div class="wrap">
     <h2>What’s inside.</h2>
     <div class="tags">
-      <span>Fernet</span>
-      <span>SHA-256 tokens</span>
+      <span>AES-256-GCM</span>
+      <span>HMAC-SHA256 tokens</span>
       <span>Cloudflare R2</span>
-      <span>Celery</span>
-      <span>Django 5</span>
+      <span>Cloudflare D1</span>
+      <span>Cloudflare Workers</span>
       <span>Rate limits</span>
     </div>
     <p style="margin-top:40px"><a class="btn ghost" href="{% url 'how_it_works' %}">See the pipeline</a></p>

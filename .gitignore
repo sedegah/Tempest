@@ -14,3 +14,9 @@ test_d1.py
 list_r2_api.py
  
 CLOUDFLARE.md
+node_modules/
+.wrangler/
+.dev.vars
+public/
+pages-dist/
+worker-configuration.d.ts
