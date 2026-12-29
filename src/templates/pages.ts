@@ -377,28 +377,92 @@ export function renderSuccessPage(link: string, file: SharedFileRow): string {
   const expiresFormatted = formatDisplayUtcDate(file.expires_at);
 
   const extraCss = `<style>
+  .compact-hero {
+    padding: clamp(10px, 1.8vh, 22px) 0 clamp(12px, 2vh, 20px);
+  }
+
+  .compact-hero .eyebrow {
+    margin-bottom: clamp(6px, 1vh, 10px);
+  }
+
+  .compact-hero h1 {
+    font-size: clamp(32px, min(4.6vw, 6vh), 62px);
+    line-height: .96;
+    margin-bottom: clamp(6px, 1vh, 10px);
+  }
+
+  @media (min-width: 720px) {
+    .compact-hero h1 .l2 {
+      display: inline;
+      margin-left: .22em;
+    }
+  }
+
+  .compact-hero .lead {
+    font-size: clamp(14px, min(1.3vw, 2vh), 17px);
+    max-width: 60ch;
+  }
+
+  .success-section {
+    padding: 0 0 clamp(28px, 4.5vh, 52px);
+  }
+
+  .success-section .paper {
+    padding: clamp(18px, 2.4vh, 26px);
+  }
+
+  .success-section .panel-head {
+    margin-bottom: clamp(12px, 1.8vh, 18px);
+  }
+
+  .success-section .panel-title {
+    font-size: clamp(22px, 2.4vw, 32px);
+  }
+
+  .success-section .panel-sub {
+    font-size: clamp(14px, 1.15vw, 16px);
+    margin-top: 4px;
+  }
+
   .countdown-block {
-    margin: 30px 0 26px;
+    margin: clamp(14px, 2vh, 22px) 0 clamp(14px, 2vh, 20px);
     border: 2px solid var(--ink);
     border-radius: 12px;
-    padding: 18px 20px;
+    padding: clamp(12px, 1.6vh, 16px) 18px;
     background: #fbf6ea;
   }
 
   .clock {
-    font: 800 clamp(46px, 8vw, 74px)/1 var(--d);
+    font: 800 clamp(36px, min(5.2vw, 6.4vh), 60px)/1 var(--d);
     letter-spacing: -.045em;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }
 
+  .success-section .meta-cell {
+    padding: clamp(9px, 1.3vh, 13px) 14px;
+  }
+
+  .success-section .side {
+    gap: clamp(14px, 2vh, 20px);
+  }
+
   .side .paper {
-    padding: 26px;
+    padding: clamp(16px, 2.2vh, 22px);
   }
 
   .side .panel-title {
-    font-size: 26px;
-    margin-bottom: 16px;
+    font-size: clamp(20px, 2vw, 24px);
+    margin-bottom: clamp(10px, 1.5vh, 14px);
+  }
+
+  .side .divider {
+    margin: clamp(12px, 1.8vh, 18px) 0;
+  }
+
+  .side .btn.line {
+    padding: clamp(9px, 1.3vh, 12px) 16px;
+    font-size: clamp(14px, 1.2vw, 16px);
   }
 
   .note {
@@ -407,7 +471,7 @@ export function renderSuccessPage(link: string, file: SharedFileRow): string {
 
   .note p {
     color: var(--ink);
-    font-size: 16px;
+    font-size: clamp(14px, 1.15vw, 15px);
   }
 
   @media (max-width: 900px) {
@@ -417,13 +481,13 @@ export function renderSuccessPage(link: string, file: SharedFileRow): string {
   }
 </style>`;
 
-  const content = `<div class="wrap pg" style="padding-bottom:8px">
+  const content = `<div class="wrap pg compact-hero">
   <p class="eyebrow bolt">Link ready</p>
-  <h1 style="font-size:clamp(46px,7.5vw,100px)">It’s live.<span class="l2">Until it isn’t.</span></h1>
+  <h1>It’s live.<span class="l2">Until it isn’t.</span></h1>
   <p class="lead">Send the link. It dies at the download limit or the deadline, whichever comes first.</p>
 </div>
 
-<section class="no-line" style="padding-top:0">
+<section class="no-line success-section">
   <div class="wrap split">
     <div class="paper" id="linkCard">
       <div class="panel-head">
@@ -602,25 +666,59 @@ export function renderDownloadPage(token: string, originalUuid: string, file: Sh
   const plural = file.max_downloads === 1 ? '' : 's';
 
   const extraCss = `<style>
+  .compact-hero {
+    padding: clamp(10px, 1.8vh, 22px) 0 clamp(12px, 2vh, 20px);
+  }
+
+  .compact-hero .eyebrow {
+    margin-bottom: clamp(6px, 1vh, 10px);
+  }
+
+  .compact-hero h1 {
+    font-size: clamp(32px, min(4.6vw, 6vh), 62px);
+    line-height: .96;
+    margin-bottom: clamp(6px, 1vh, 10px);
+  }
+
+  @media (min-width: 720px) {
+    .compact-hero h1 .l2 {
+      display: inline;
+      margin-left: .22em;
+    }
+  }
+
+  .compact-hero .lead {
+    font-size: clamp(14px, min(1.3vw, 2vh), 17px);
+    max-width: 60ch;
+  }
+
+  .dl-section {
+    padding: 0 0 clamp(28px, 4.5vh, 52px);
+  }
+
+  .dl-section .paper {
+    padding: clamp(18px, 2.4vh, 26px);
+  }
+
   .file-name {
-    font: 800 clamp(28px, 4vw, 44px)/1.05 var(--d);
+    font: 800 clamp(24px, 3vw, 38px)/1.05 var(--d);
     letter-spacing: -.03em;
     word-break: break-all;
-    margin: 6px 0 14px;
+    margin: 4px 0 10px;
   }
 
   .chips span {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .chips {
-    margin: 0 0 26px;
+    margin: 0 0 clamp(14px, 2vh, 22px);
   }
 
   .dl-btn {
-    margin-top: 26px;
-    font-size: 20px;
-    padding: 20px 28px;
+    margin-top: clamp(16px, 2.2vh, 24px);
+    font-size: clamp(17px, 1.5vw, 20px);
+    padding: clamp(14px, 2vh, 18px) 26px;
   }
 
   .note {
@@ -629,21 +727,21 @@ export function renderDownloadPage(token: string, originalUuid: string, file: Sh
 
   .note p {
     color: var(--ink);
-    font-size: 16px;
+    font-size: clamp(14px, 1.15vw, 15px);
   }
 
   .note p+p {
-    margin-top: 10px;
+    margin-top: 8px;
   }
 </style>`;
 
-  const content = `<div class="wrap pg" style="padding-bottom:20px">
+  const content = `<div class="wrap pg compact-hero">
   <p class="eyebrow bolt">Incoming file</p>
-  <h1 style="font-size:clamp(44px,7.2vw,100px)">One file.<span class="l2">Briefly yours.</span></h1>
+  <h1>One file.<span class="l2">Briefly yours.</span></h1>
   <p class="lead">Download it before the timer runs out or the limit is reached.</p>
 </div>
 
-<section class="no-line" style="padding-top:0">
+<section class="no-line dl-section">
   <div class="wrap split">
     <div class="paper">
       <div class="panel-head">
@@ -713,6 +811,13 @@ export function renderDownloadAuthPage(opts: DownloadAuthOptions): string {
   const attempts = opts.attempts ?? 0;
 
   const extraCss = `<style>
+  .compact-hero { padding: clamp(10px, 1.8vh, 22px) 0 clamp(12px, 2vh, 20px); }
+  .compact-hero .eyebrow { margin-bottom: clamp(6px, 1vh, 10px); }
+  .compact-hero h1 { font-size: clamp(32px, min(4.6vw, 6vh), 62px); line-height: .96; margin-bottom: clamp(6px, 1vh, 10px); }
+  @media (min-width: 720px) { .compact-hero h1 .l2 { display: inline; margin-left: .22em; } }
+  .compact-hero .lead { font-size: clamp(14px, min(1.3vw, 2vh), 17px); max-width: 60ch; }
+  .auth-section { padding: 0 0 clamp(28px, 4.5vh, 52px); }
+  .auth-section .paper { padding: clamp(18px, 2.4vh, 26px); }
   .auth-grid { grid-template-columns: 1.35fr .75fr; }
   .auth-card .panel-head { margin-bottom: 20px; }
   .file-strip { border: 2px solid var(--ink); border-radius: 10px; padding: 14px 16px; background: #fbf6ea; margin-bottom: 12px; }
@@ -747,11 +852,11 @@ export function renderDownloadAuthPage(opts: DownloadAuthOptions): string {
   if (opts.panel === 'locked') {
     const mins = opts.retryAfterMinutes ?? 15;
     const minLabel = mins === 1 ? '1 minute' : `${mins} minutes`;
-    const content = `<div class="wrap pg" style="padding-bottom:20px">
+    const content = `<div class="wrap pg compact-hero">
   <p class="eyebrow bolt">Temporarily locked</p>
-  <h1 style="font-size:clamp(40px,6.5vw,84px)">Slow down.<span class="l2">Try again soon.</span></h1>
+  <h1>Slow down.<span class="l2">Try again soon.</span></h1>
 </div>
-<section class="no-line" style="padding-top:0">
+<section class="no-line auth-section">
   <div class="wrap split auth-grid">
     <div class="panel active">
       <div class="paper">
@@ -787,13 +892,13 @@ export function renderDownloadAuthPage(opts: DownloadAuthOptions): string {
         </div>`
     : '';
 
-  const content = `<div class="wrap pg" style="padding-bottom:20px">
+  const content = `<div class="wrap pg compact-hero">
   <p class="eyebrow bolt">Protected file</p>
-  <h1 style="font-size:clamp(40px,6.5vw,84px)">Password<span class="l2">required.</span></h1>
+  <h1>Password<span class="l2">required.</span></h1>
   <p class="lead">This file is protected. Enter the password shared by the sender to continue.</p>
 </div>
 
-<section class="no-line" style="padding-top:0">
+<section class="no-line auth-section">
   <div class="wrap split auth-grid">
     <div class="panel active" id="panel-auth">
       <div class="paper auth-card">
