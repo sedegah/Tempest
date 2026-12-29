@@ -1,70 +1,66 @@
-# Tempest — Secure File Sharing with Self-Destruct Links
-
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=for-the-badge&logo=cloudflare)](https://workers.cloudflare.com/)
-[![Cloudflare D1](https://img.shields.io/badge/Cloudflare-D1-f38020?style=for-the-badge&logo=cloudflare)](https://developers.cloudflare.com/d1/)
-[![Cloudflare R2](https://img.shields.io/badge/Cloudflare-R2-f38020?style=for-the-badge&logo=cloudflare)](https://developers.cloudflare.com/r2/)
-[![Encryption](https://img.shields.io/badge/AES--256--GCM-Web%20Crypto-blue?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto)
-
-**Tempest** is a privacy-first, ephemeral file-sharing platform running 100% natively on **Cloudflare Workers**, **Cloudflare D1**, **Cloudflare R2**, and **Workers Static Assets**.
-
-**Live URL:** https://tempest-frontend.sedegahkimathi.workers.dev
-
----
-
-## Features
-
-- **AES-256-GCM Envelope Encryption**: Optional on-the-fly encryption using Web Crypto with a unique random 256-bit key and 96-bit IV per file (bound to the file ID via AAD). Each per-file key is wrapped with an HKDF-SHA256 Key Encryption Key derived from an isolated Cloudflare Worker secret (`SECRET_KEY`); only the encrypted wrapped key is stored in D1 alongside file metadata, and it is purged on expiry or final download.
-- **Self-Destruct Links**: Files automatically vanish immediately after their final allowed download or when the expiry window (10 min – 7 days) is reached.
-- **Password Protection**: PBKDF2-SHA256 password hashing (100,000 iterations) with HMAC-signed `HttpOnly; SameSite=Strict` session cookies and a 15-minute per-IP temporary lockout after 3 failed guesses (never destroys the file).
-- **Short Links**: Clean `/s/<code>/` redirect links with inherited expiry and download limits.
-- **Multi-File Uploads**: Automatic `ZIP_STORED` bundling in pure TypeScript.
-- **Automated Cron Sweeper**: Built-in `*/5 * * * *` Cloudflare Cron Trigger purges expired D1 records and R2 objects (plus any orphaned objects older than 7 days).
+<div align="center">
+  <img src="./Tempest%20logo%402x.png" alt="Tempest logo" width="96" />
+  <h1>Tempest</h1>
+  <p><strong>Send it. Then it’s gone.</strong></p>
+  <p>Share files through links that expire on a timer, lock with a password, or vanish after a single download. No account needed.</p>
+  <p>
+    <a href="https://tempest.obliquesuite.com"><strong>Open Tempest</strong></a>
+    &nbsp;&middot;&nbsp;
+    <a href="https://tempest.obliquesuite.com/upload/">Upload a file</a>
+    &nbsp;&middot;&nbsp;
+    <a href="https://tempest.obliquesuite.com/how-it-works/">How it works</a>
+    &nbsp;&middot;&nbsp;
+    <a href="https://tempest.obliquesuite.com/documentation/">Help</a>
+  </p>
+</div>
 
 ---
 
-## Tech Stack
+## Why Tempest?
 
-- **Runtime & Hosting**: Cloudflare Workers + Workers Static Assets (`tempest-frontend`)
-- **Database**: Cloudflare D1 (`tempest-db`)
-- **Object Storage**: Cloudflare R2 (`tempest-fileshare`)
-- **Cryptography**: Web Crypto API (AES-256-GCM, PBKDF2-SHA256, HMAC-SHA256)
-- **Language**: TypeScript
+Most file sharing tools keep your files sitting around forever in folders, dashboards, and forgotten links. Tempest is built for the opposite: send what you need, set the rules, and let it disappear automatically.
 
----
-
-## Local Development & Deployment
-
-### 1. Install Dependencies
-```bash
-npm install
-```
-
-### 2. Configure Local Secret
-Create a `.dev.vars` file:
-```env
-SECRET_KEY="your-local-dev-secret"
-```
-
-### 3. Build & Run Locally
-```bash
-npm run dev
-```
-
-### 4. Deploy to Cloudflare
-```bash
-npx wrangler secret put SECRET_KEY   # one-time setup
-npm run deploy
-```
+- **No accounts, no sign-ups, no history.** Open the page, drop your file, and share the link.
+- **Self-destructing links.** Every link dies at the download limit or the time limit, whichever comes first.
+- **Privacy by default.** Encryption is switched on automatically, and you can add a password for an extra lock.
+- **Clean, short links.** Easy to paste into email, WhatsApp, or any chat app.
 
 ---
 
-## License
+## How to Use Tempest
 
-Distributed under the MIT License.
+### 1. Upload
+Go to **[tempest.obliquesuite.com/upload](https://tempest.obliquesuite.com/upload/)**.
+- Drag and drop one or more files (up to **100 MB** total). Multiple files are bundled into a single archive for you.
+- Choose when the link should expire: **10 minutes**, **1 hour**, **5 hours**, **24 hours**, **3 days**, or **7 days**.
+- Choose how many times the file can be downloaded: **1 (single use)**, **5**, **10**, or **100**.
+- Leave **Encryption** on for extra privacy, and optionally toggle **Require a password**.
+
+### 2. Share
+Click **Generate secure link**.
+- Copy your short link with one click, or send it directly via email, WhatsApp, or your device’s share menu.
+- Keep in mind that Tempest has no dashboard or link history. If you lose the link, neither the link nor the file can be recovered.
+
+### 3. Vanish
+Your recipient opens the link, enters the password if you set one, and downloads the file.
+- As soon as the download limit is hit or the timer runs out, the link stops working and the file is permanently deleted.
+- There are no backups and nothing left behind.
+
+---
+
+## Good to Know
+
+- **File size limit:** Up to 100 MB per upload (single file or multiple files combined).
+- **Blocked file types:** Executable files (`.exe`, `.bat`, `.sh`, `.bin`, `.cmd`, `.msi`) are blocked for everyone’s safety.
+- **Wrong passwords:** Three wrong password guesses pause entry for 15 minutes for that connection to stop guessing, without deleting your file.
+- **No recovery:** Once a file expires or hits its download limit, it is gone for good. You will need to upload it again if someone still needs it.
 
 ---
 
 ## Contact
-Built by **sedegahkim** - [sedegahkim@gmail.com](mailto:sedegahkim@gmail.com)
 
-Project Link: [https://github.com/sedegah/tempest](https://github.com/sedegah/tempest)
+Built by **Kimathi Sedegah**.
+
+- Website: [tempest.obliquesuite.com](https://tempest.obliquesuite.com)
+- Email: [sedegahkim@gmail.com](mailto:sedegahkim@gmail.com)
+- License: MIT
