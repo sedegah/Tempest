@@ -298,7 +298,7 @@
     </details>
     <details>
       <summary>How is encryption handled?</summary>
-      <p>Encryption is optional and on by default. Each file gets its own random AES-256-GCM key (via Web Crypto), bound to the file ID. That key is itself encrypted with a server-side master secret before the wrapped key is stored in the database, so neither storage nor the database alone can read your file. Once the file expires or hits its download limit, both the file and its wrapped key are permanently deleted.</p>
+      <p>Encryption is on by default and runs directly in your browser using AES-256-GCM compiled from Rust to WebAssembly. A random 256-bit key is generated on your device, your file is encrypted before it leaves your browser, and the key stays in the #fragment of your share link. Browsers never send the #fragment to the server, so Tempest never sees your key or your file contents.</p>
     </details>
     <details>
       <summary>What is the maximum file size?</summary>

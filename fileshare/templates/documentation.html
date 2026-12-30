@@ -96,7 +96,7 @@
       <p>Nothing can extend a link. If it has expired, the sender has to upload the file again.</p>
 
       <h2 id="protection">Encryption and passwords</h2>
-      <p>Encryption is on by default; the sender can switch it off before uploading. When enabled, each file is encrypted with a unique random AES-256-GCM key. That key is itself wrapped with a separate server secret before the wrapped key is saved in the database, and the file is only decrypted in memory while it is being delivered.</p>
+      <p>Encryption is on by default; the sender can switch it off before uploading. When enabled in the browser, your file is encrypted locally using AES-256-GCM (Rust + WebAssembly) before upload, and the decryption key is placed in the #fragment of your share link. Browsers never send the #fragment to the server, so Tempest never sees your key or your file contents. Make sure to share the full link including the #k= part.</p>
       <p>A password adds a second lock, hashed with PBKDF2-SHA256. After three wrong guesses from the same connection, password entry is temporarily locked for 15 minutes, slowing down guessing without ever destroying your file.</p>
 
       <h2 id="deletion">What deletion means</h2>

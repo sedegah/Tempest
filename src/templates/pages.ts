@@ -193,8 +193,8 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
         <label class="tog">
           <input type="checkbox" name="encrypt" id="id_encrypt" ${encryptChecked}>
           <span class="tog-body">
-            <b>Encrypt with AES-256</b>
-            <small>A unique key per file</small>
+            <b>Encrypt in browser (AES-256)</b>
+            <small>Encrypted locally before upload; key stays in your link</small>
           </span>
         </label>
         <label class="tog">
@@ -209,6 +209,7 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
       </div>
 
       <div class="submit-row">
+        <div class="err sr-only" id="clientErr" role="alert"></div>
         <button class="btn block" id="gen" type="submit">Generate secure link</button>
         <p class="fineprint">Max 100 MB per upload · executable files are blocked · your file is deleted when the link dies.</p>
       </div>
@@ -226,7 +227,8 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
   </div>
 </section>`;
 
-  const extraJs = `<script>
+  const extraJs = `<script src="/static/js/e2ee.js?v=1"></script>
+<script>
   (function () {
     var form = document.getElementById('uploadForm');
     var fileInput = document.getElementById('id_file');
@@ -237,6 +239,7 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
     var pwt = document.getElementById('pwt');
     var pw = document.getElementById('id_password');
     var submit = document.getElementById('gen');
+    var clientErr = document.getElementById('clientErr');
     var expiryHidden = document.getElementById('expiryHidden');
     var downloadsHidden = document.getElementById('maxDownloadsHidden');
     var summary = document.getElementById('ruleSummary');
@@ -244,6 +247,21 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
     var sb = document.getElementById('sb');
     var sl = document.getElementById('sl');
     var hint = document.getElementById('scoreHint');
+
+    var BLOCKED_EXTS = { '.exe': 1, '.bat': 1, '.sh': 1, '.bin': 1, '.cmd': 1, '.msi': 1 };
+    var MAX_SIZE = 100 * 1024 * 1024;
+
+    function showClientError(msg) {
+      if (!clientErr) return;
+      clientErr.textContent = msg;
+      clientErr.classList.remove('sr-only');
+    }
+
+    function clearClientError() {
+      if (!clientErr) return;
+      clientErr.textContent = '';
+      clientErr.classList.add('sr-only');
+    }
 
     function fmtBytes(bytes) {
       if (!bytes) return '0 B';
@@ -254,6 +272,7 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
     }
 
     function showFiles() {
+      clearClientError();
       var files = fileInput.files;
       if (files && files.length) {
         var total = 0;
@@ -289,7 +308,7 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
       sb.style.transform = 'scaleX(' + s / 100 + ')';
       if (s >= 100) {
         sl.textContent = 'Maximum protection';
-        hint.textContent = 'Encrypted and password locked. Only the recipient can open it.';
+        hint.textContent = 'Zero-knowledge encrypted and password locked.';
       } else if (s >= 70) {
         sl.textContent = 'Strong protection';
         hint.textContent = 'One more lock and this file is sealed.';
@@ -349,10 +368,78 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
       }
     });
 
-    form.addEventListener('submit', function () {
-      if (submit) {
+    form.addEventListener('submit', async function (e) {
+      clearClientError();
+      var files = fileInput.files;
+      if (!files || !files.length) return;
+
+      if (!enc.checked || !window.TempestCrypto) {
+        if (submit) {
+          submit.disabled = true;
+          submit.textContent = 'Uploading…';
+        }
+        return;
+      }
+
+      e.preventDefault();
+
+      var total = 0;
+      for (var i = 0; i < files.length; i++) {
+        total += files[i].size;
+        var dot = files[i].name.lastIndexOf('.');
+        var ext = dot === -1 ? '' : files[i].name.slice(dot).toLowerCase();
+        if (BLOCKED_EXTS[ext]) {
+          showClientError('Executable files are not allowed (' + files[i].name + ').');
+          return;
+        }
+      }
+      if (total > MAX_SIZE) {
+        showClientError('Total file size must be under 100MB.');
+        return;
+      }
+
+      try {
         submit.disabled = true;
-        submit.textContent = 'Encrypting & uploading…';
+        submit.textContent = files.length > 1 ? 'Bundling & encrypting locally…' : 'Encrypting in your browser…';
+
+        var plainBytes;
+        var originalName;
+        if (files.length > 1) {
+          plainBytes = await window.TempestCrypto.createStoredZip(files);
+          originalName = 'Archive.zip';
+        } else {
+          plainBytes = new Uint8Array(await files[0].arrayBuffer());
+          originalName = files[0].name;
+        }
+
+        var encrypted = await window.TempestCrypto.encryptBytes(plainBytes);
+        submit.textContent = 'Uploading encrypted file…';
+
+        var fd = new FormData();
+        fd.append('file', new Blob([encrypted.ciphertext], { type: 'application/octet-stream' }), originalName + '.enc');
+        fd.append('e2ee', '1');
+        fd.append('original_name', originalName);
+        fd.append('expires_in_hours', expiryHidden.value);
+        fd.append('max_downloads', downloadsHidden.value);
+        if (pwt.checked && pw.value.trim()) {
+          fd.append('password', pw.value.trim());
+        }
+
+        var res = await fetch('/upload/', {
+          method: 'POST',
+          body: fd,
+          headers: { 'X-Tempest-Client': 'e2ee' },
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.successUrl) {
+          throw new Error(data.error || ('Upload failed (' + res.status + ')'));
+        }
+
+        window.location.href = data.successUrl + '#k=' + encodeURIComponent(encrypted.key);
+      } catch (err) {
+        showClientError(err && err.message ? err.message : 'Encryption or upload failed.');
+        submit.disabled = false;
+        submit.textContent = 'Generate secure link';
       }
     });
 
@@ -518,7 +605,7 @@ export function renderSuccessPage(link: string, file: SharedFileRow): string {
         </div>
         <div class="meta-cell">
           <dt>Encryption</dt>
-          <dd>${file.encryption_key ? 'AES-256' : 'None'}</dd>
+          <dd>${file.encryption_key === 'client-e2ee-v1' ? 'End-to-end (Browser)' : file.encryption_key ? 'AES-256' : 'None'}</dd>
         </div>
         <div class="meta-cell">
           <dt>Downloads</dt>
@@ -551,9 +638,14 @@ export function renderSuccessPage(link: string, file: SharedFileRow): string {
   </div>
 </section>`;
 
-  const extraJs = `<script>
+  const extraJs = `<script src="/static/js/e2ee.js?v=1"></script>
+<script>
   (function () {
-    var link = "${escapeJsString(link)}";
+    var baseLink = "${escapeJsString(link)}";
+    var e2eeKey = window.TempestCrypto ? window.TempestCrypto.extractKeyFromHash() : '';
+    var link = e2eeKey ? (baseLink + '#k=' + encodeURIComponent(e2eeKey)) : baseLink;
+    var linkInput = document.getElementById('linkUrl');
+    if (linkInput) linkInput.value = link;
     var timer = document.getElementById('timer');
     var copyBtn = document.getElementById('copyBtn');
     var status = document.getElementById('copyStatus');
@@ -753,7 +845,7 @@ export function renderDownloadPage(token: string, originalUuid: string, file: Sh
       </div>
 
       <div class="chips">
-        ${file.encryption_key ? '<span>AES-256 encrypted</span>' : ''}
+        ${file.encryption_key === 'client-e2ee-v1' ? '<span>End-to-end encrypted</span>' : file.encryption_key ? '<span>AES-256 encrypted</span>' : ''}
         <span>${file.max_downloads} download${plural} allowed</span>
         ${file.password ? '<span>Password verified</span>' : ''}
       </div>
@@ -769,9 +861,10 @@ export function renderDownloadPage(token: string, originalUuid: string, file: Sh
         </div>
       </dl>
 
-      <a class="btn block dl-btn" href="/perform-download/${encodeURIComponent(token)}/${encodeURIComponent(originalUuid)}/">Download now</a>
+      <div class="err sr-only" id="dlError" role="alert"></div>
+      <a class="btn block dl-btn" id="dlBtn" href="/perform-download/${encodeURIComponent(token)}/${encodeURIComponent(originalUuid)}/">Download now</a>
 
-      <p style="margin-top:16px;font-size:15px">One click only. The file leaves the server at the limit or the deadline, whichever comes first.</p>
+      <p style="margin-top:16px;font-size:15px">${file.encryption_key === 'client-e2ee-v1' ? 'Decrypted locally in your browser using the key in this link. Our server never sees the file contents.' : 'One click only. The file leaves the server at the limit or the deadline, whichever comes first.'}</p>
     </div>
 
     <aside class="side">
@@ -789,11 +882,78 @@ export function renderDownloadPage(token: string, originalUuid: string, file: Sh
   </div>
 </section>`;
 
+  const isClientE2ee = file.encryption_key === 'client-e2ee-v1';
+  const extraJs = isClientE2ee
+    ? `<script src="/static/js/e2ee.js?v=1"></script>
+<script>
+  (function () {
+    var uuid = "${escapeJsString(originalUuid)}";
+    var fileName = "${escapeJsString(file.original_name || 'download')}";
+    var dlBtn = document.getElementById('dlBtn');
+    var dlErr = document.getElementById('dlError');
+    if (!dlBtn) return;
+
+    // Stash key if present in hash
+    if (window.TempestCrypto) window.TempestCrypto.loadKey(uuid);
+
+    function showErr(msg) {
+      if (!dlErr) return;
+      dlErr.textContent = msg;
+      dlErr.classList.remove('sr-only');
+    }
+
+    var busy = false;
+    dlBtn.addEventListener('click', async function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var key = window.TempestCrypto ? window.TempestCrypto.loadKey(uuid) : '';
+      if (!key) {
+        showErr('Decryption key is missing from this link. Ask the sender for the complete link including the #k= part.');
+        return;
+      }
+
+      busy = true;
+      dlBtn.setAttribute('aria-disabled', 'true');
+      dlBtn.textContent = 'Downloading encrypted file…';
+      if (dlErr) dlErr.classList.add('sr-only');
+
+      try {
+        var res = await fetch(dlBtn.href, { credentials: 'same-origin' });
+        if (!res.ok) {
+          throw new Error(res.status === 410 || res.status === 404 ? 'This link has expired or reached its download limit.' : 'Download failed (' + res.status + ').');
+        }
+        var cipherBytes = new Uint8Array(await res.arrayBuffer());
+        dlBtn.textContent = 'Decrypting in your browser…';
+
+        var plainBytes = await window.TempestCrypto.decryptBytes(cipherBytes, key);
+        var blob = new Blob([plainBytes], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+
+        dlBtn.textContent = 'Decrypted & saved';
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Decryption failed.');
+        dlBtn.textContent = 'Download now';
+        dlBtn.removeAttribute('aria-disabled');
+        busy = false;
+      }
+    });
+  })();
+</script>`
+    : '';
+
   return renderBaseLayout({
     title: 'Download | Tempest',
     description: 'A secure, temporary file from Tempest.',
     extraCss,
     content,
+    extraJs,
   });
 }
 
@@ -979,8 +1139,11 @@ export function renderDownloadAuthPage(opts: DownloadAuthOptions): string {
   </div>
 </section>`;
 
-  const extraJs = `<script>
+  const extraJs = `<script src="/static/js/e2ee.js?v=1"></script>
+<script>
   (function () {
+    // Preserve #k= decryption key in sessionStorage across password POST
+    if (window.TempestCrypto) window.TempestCrypto.loadKey("${escapeJsString(opts.originalUuid)}");
     var eyeBtn = document.getElementById('eyeBtn');
     if (eyeBtn) {
       var visible = false;

@@ -13,12 +13,12 @@
   <div class="wrap">
     <dl class="list">
       <div>
-        <dt>AES-256-GCM encryption</dt>
-        <dd>Files are encrypted with a unique key per file, wrapped with a separate server secret before metadata is stored.
+        <dt>Zero-knowledge encryption</dt>
+        <dd>Files are encrypted in your browser with AES-256-GCM (Rust + WebAssembly) before upload. Our server never sees the key or file contents.
           <ul>
-            <li>AES-256-GCM authenticated encryption (Web Crypto)</li>
-            <li>Per-file keys wrapped with HKDF-SHA256</li>
-            <li>Decryption happens only while the file is served</li>
+            <li>AES-256-GCM compiled from Rust to WebAssembly</li>
+            <li>Key stays in the link’s #fragment (never sent to the server)</li>
+            <li>Decrypted locally in the recipient’s browser</li>
           </ul>
         </dd>
       </div>
@@ -60,12 +60,12 @@
   <div class="wrap">
     <h2>What’s inside.</h2>
     <div class="tags">
+      <span>Rust + WebAssembly</span>
       <span>AES-256-GCM</span>
-      <span>HMAC-SHA256 tokens</span>
+      <span>Zero-knowledge</span>
       <span>Cloudflare R2</span>
       <span>Cloudflare D1</span>
       <span>Cloudflare Workers</span>
-      <span>Rate limits</span>
     </div>
     <p style="margin-top:40px"><a class="btn ghost" href="{% url 'how_it_works' %}">See the pipeline</a></p>
   </div>

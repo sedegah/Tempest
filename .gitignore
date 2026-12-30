@@ -27,3 +27,4 @@ wrangler.toml
 public/
 pages-dist/
 worker-configuration.d.ts
+crypto-wasm/target/
