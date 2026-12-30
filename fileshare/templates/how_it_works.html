@@ -26,12 +26,12 @@
     <dl class="list seq">
       <div>
         <dt><em>1</em></dt>
-        <dd><b class="step-title">Upload and encrypt</b>Send a file by form or API. It can be encrypted with AES-256, saved to Cloudflare R2, and its metadata stored in the database.</dd>
+        <dd><b class="step-title">Encrypt and upload</b>Your browser encrypts the file locally with AES-256-GCM and uploads only the encrypted bytes to Cloudflare R2.</dd>
         <dd>
           <ul>
-            <li>Optional AES-256 encryption</li>
-            <li>Stored in Cloudflare R2</li>
-            <li>Metadata saved to the database</li>
+            <li>Encrypted in your browser before upload</li>
+            <li>Key stays in the #fragment, never sent to the server</li>
+            <li>Only ciphertext reaches storage</li>
           </ul>
         </dd>
       </div>
@@ -48,11 +48,11 @@
       </div>
       <div>
         <dt><em>3</em></dt>
-        <dd><b class="step-title">Validate and serve</b>The token, expiry, download count and password are checked, then the decrypted file is served.</dd>
+        <dd><b class="step-title">Validate and decrypt</b>The server checks the token, expiry, download count and password, then streams the encrypted bytes for your browser to decrypt locally.</dd>
         <dd>
           <ul>
             <li>Token, expiry and password checked</li>
-            <li>Decrypted on the fly</li>
+            <li>Decrypted locally in your browser</li>
             <li>Rate limiting enforced</li>
           </ul>
         </dd>

@@ -169,7 +169,9 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
 
   const rawFiles = formData.getAll('file').filter((v): v is File => v instanceof File && v.size > 0);
   const rawPassword = String(formData.get('password') ?? '').trim();
+  const isClientE2ee = String(formData.get('e2ee') ?? '') === '1';
   const encrypt = formData.get('encrypt') !== null;
+  const isAjaxE2ee = request.headers.get('X-Tempest-Client') === 'e2ee';
   const expiresRaw = String(formData.get('expires_in_hours') ?? '24');
   const maxDownloadsRaw = String(formData.get('max_downloads') ?? '1');
 
@@ -181,6 +183,7 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
       : 1;
 
   if (rawFiles.length === 0) {
+    if (isAjaxE2ee) return Response.json({ error: 'Please select at least one file.' }, { status: 400 });
     return htmlResponse(
       renderUploadPage({
         fileError: 'Please select at least one file.',
@@ -196,6 +199,7 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
   for (const f of rawFiles) {
     totalSize += f.size;
     if (totalSize > MAX_FILE_SIZE) {
+      if (isAjaxE2ee) return Response.json({ error: 'Total file size must be under 100MB.' }, { status: 400 });
       return htmlResponse(
         renderUploadPage({
           fileError: 'Total file size must be under 100MB.',
@@ -206,11 +210,14 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
         400
       );
     }
-    const ext = getExtension(f.name);
+    const checkName = isClientE2ee ? String(formData.get('original_name') ?? f.name) : f.name;
+    const ext = getExtension(checkName);
     if (BLOCKED_EXTENSIONS.has(ext)) {
+      const msg = `Executable files are not allowed (${checkName}).`;
+      if (isAjaxE2ee) return Response.json({ error: msg }, { status: 400 });
       return htmlResponse(
         renderUploadPage({
-          fileError: `Executable files are not allowed (${f.name}).`,
+          fileError: msg,
           expiresInHours: expiresRaw,
           maxDownloads: maxDownloadsRaw,
           encrypt,
@@ -221,6 +228,7 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
   }
 
   if (rawPassword.length > 128) {
+    if (isAjaxE2ee) return Response.json({ error: 'Password must be 128 characters or fewer.' }, { status: 400 });
     return htmlResponse(
       renderUploadPage({
         passwordError: 'Password must be 128 characters or fewer.',
@@ -234,8 +242,12 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
 
   const fileId = crypto.randomUUID();
   const fileToken = generateFileToken();
-  const isMultiple = rawFiles.length > 1;
-  const originalName = isMultiple ? 'Archive.zip' : sanitizeFilename(rawFiles[0].name);
+  const isMultiple = !isClientE2ee && rawFiles.length > 1;
+  const originalName = isClientE2ee
+    ? sanitizeFilename(String(formData.get('original_name') ?? 'encrypted.bin'))
+    : isMultiple
+      ? 'Archive.zip'
+      : sanitizeFilename(rawFiles[0].name);
   const fileName = `${fileId}_${originalName}`;
 
   const now = new Date();
@@ -244,7 +256,14 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
 
   let encryptionKey: string | null = null;
 
-  if (!isMultiple && !encrypt) {
+  if (isClientE2ee) {
+    // Zero-knowledge upload: file is already AES-256-GCM encrypted in the browser.
+    // Stream opaque ciphertext straight to R2; the decryption key never touches the server.
+    await env.BUCKET.put(fileName, rawFiles[0].stream(), {
+      httpMetadata: { contentType: 'application/octet-stream' },
+    });
+    encryptionKey = 'client-e2ee-v1';
+  } else if (!isMultiple && !encrypt) {
     // Stream single unencrypted file directly to R2 to minimize memory usage
     await env.BUCKET.put(fileName, rawFiles[0].stream(), {
       httpMetadata: { contentType: 'application/octet-stream' },
@@ -299,7 +318,11 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
   });
 
   const secureToken = await getObfuscatedToken(fileToken, env.SECRET_KEY);
-  const redirectUrl = new URL(`/success/${secureToken}/${fileId}/`, request.url);
+  const successPath = `/success/${secureToken}/${fileId}/`;
+  if (isAjaxE2ee) {
+    return Response.json({ successUrl: successPath }, { status: 200 });
+  }
+  const redirectUrl = new URL(successPath, request.url);
   return Response.redirect(redirectUrl.toString(), 302);
 }
 
@@ -597,8 +620,16 @@ async function handlePerformDownload(
     'Cache-Control': 'no-store, private',
   });
 
+  const isFinalDownload = sharedFile.download_count + 1 >= sharedFile.max_downloads;
+
   let body: BodyInit;
-  if (sharedFile.encryption_key) {
+  if (sharedFile.encryption_key === 'client-e2ee-v1') {
+    // Zero-knowledge file: pass encrypted ciphertext directly; browser decrypts locally.
+    // On the final download, buffer before purging R2 so delete cannot race the R2 read stream.
+    body = isFinalDownload ? await obj.arrayBuffer() : obj.body;
+    headers.set('Content-Length', String(obj.size));
+    headers.set('X-Tempest-Encrypted', 'client-e2ee-v1');
+  } else if (sharedFile.encryption_key) {
     const encryptedBytes = new Uint8Array(await obj.arrayBuffer());
     const decrypted = await decryptBytes(
       encryptedBytes,
@@ -609,7 +640,7 @@ async function handlePerformDownload(
     body = decrypted;
     headers.set('Content-Length', String(decrypted.byteLength));
   } else {
-    body = obj.body;
+    body = isFinalDownload ? await obj.arrayBuffer() : obj.body;
     headers.set('Content-Length', String(obj.size));
   }
 
@@ -622,7 +653,7 @@ async function handlePerformDownload(
   );
 
   // If this was the final allowed download, immediately purge R2 object and D1 records
-  if (sharedFile.download_count + 1 >= sharedFile.max_downloads) {
+  if (isFinalDownload) {
     ctx.waitUntil(deleteFileAndStorage(env.DB, env.BUCKET, sharedFile));
   }
 

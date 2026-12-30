@@ -25,8 +25,8 @@
         <dd>Serverless SQL at the edge for file metadata, wrapped keys and audit trails.</dd>
       </div>
       <div>
-        <dt>AES-256-GCM (Web Crypto)</dt>
-        <dd>Envelope-encrypted files: each upload gets a unique 256-bit key wrapped by an HKDF-SHA256 master key derived from an isolated Worker secret.</dd>
+        <dt>Zero-knowledge AES-256-GCM</dt>
+        <dd>Browser-side authenticated encryption via the Web Crypto API. Keys stay in the URL fragment, so the server only ever stores opaque ciphertext.</dd>
       </div>
       <div>
         <dt>Cron Triggers</dt>
