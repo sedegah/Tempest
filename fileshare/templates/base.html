@@ -6,8 +6,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#141418">
-  <meta name="description" content="{% block description %}Tempest shares files through links that expire, lock with a password, or die after one download. Optional AES-256 encryption, then deleted for real.{% endblock %}">
+  <meta name="application-name" content="Tempest Share">
+  <meta name="keywords" content="Tempest Share, Tempest file share, self-destructing file sharing, ephemeral file sharing, encrypted file transfer, zero-knowledge file sharing">
+  <meta name="description" content="{% block description %}Tempest Share lets you send files through links that expire, lock with a password, or vanish after one download. Zero-knowledge browser AES-256 encryption, then deleted for real.{% endblock %}">
   <title>{% block title %}Tempest{% endblock %}</title>
+  {% block seo_meta %}{% endblock %}
 
   <link rel="icon" type="image/svg+xml" href="{% static 'favicons/favicon.svg' %}?v=9">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicons/favicon-32x32.png' %}?v=9">

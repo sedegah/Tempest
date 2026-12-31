@@ -1,6 +1,10 @@
 User-agent: *
+Allow: /
 Disallow: /s/
 Disallow: /download/
 Disallow: /perform-download/
 Disallow: /status-api/
+Disallow: /success/
 Disallow: /d/
+
+Sitemap: https://tempest.obliquesuite.com/sitemap.xml

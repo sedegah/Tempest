@@ -449,9 +449,18 @@ export function renderUploadPage(opts: UploadPageOptions = {}): string {
 </script>`;
 
   return renderBaseLayout({
-    title: 'Upload a File | Tempest',
+    title: 'Upload a File | Tempest Share',
     description:
-      'Share a file that vanishes. Choose an expiry, a download limit, encryption and a password. No account needed.',
+      'Share a file that vanishes with Tempest Share. Choose an expiry, a download limit, browser encryption and a password. No account needed.',
+    seoMeta: `<link rel="canonical" href="https://tempest.obliquesuite.com/upload/">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tempest Share">
+  <meta property="og:title" content="Upload a File | Tempest Share">
+  <meta property="og:description" content="Share a file that vanishes with Tempest Share. Zero-knowledge browser encryption, expiry timers and download limits. No account needed.">
+  <meta property="og:url" content="https://tempest.obliquesuite.com/upload/">
+  <meta property="og:image" content="https://tempest.obliquesuite.com/static/favicons/android-chrome-512x512.png">
+  <meta name="twitter:card" content="summary">`,
     extraCss,
     content,
     extraJs,

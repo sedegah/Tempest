@@ -70,15 +70,16 @@ function isSameOriginPost(request: Request): boolean {
 
 function withSecurityHeaders(response: Response, request: Request, noIndex = false): Response {
   const headers = new Headers(response.headers);
+  const reqUrl = new URL(request.url);
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('X-Frame-Options', 'DENY');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   headers.set('Content-Security-Policy', CSP_HEADER);
-  if (noIndex) {
+  if (noIndex || reqUrl.hostname.endsWith('.workers.dev')) {
     headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
-  if (new URL(request.url).protocol === 'https:') {
+  if (reqUrl.protocol === 'https:') {
     headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
   return new Response(response.body, {

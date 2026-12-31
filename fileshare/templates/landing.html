@@ -1,7 +1,42 @@
 {% extends "base.html" %}
 
 {% block title %}Tempest{% endblock %}
-{% block description %}Tempest shares files through links that expire, lock with a password, or die after one download. Optional AES-256 encryption, then deleted for real.{% endblock %}
+{% block description %}Tempest Share lets you send files through links that expire, lock with a password, or vanish after one download. Zero-knowledge browser AES-256 encryption, then deleted for real.{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Tempest Share",
+      "alternateName": ["Tempest", "Tempest File Share"],
+      "url": "https://tempest.obliquesuite.com/"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Tempest Share",
+      "alternateName": "Tempest",
+      "url": "https://tempest.obliquesuite.com/",
+      "description": "Tempest Share lets you share files through self-destructing links with zero-knowledge browser-side AES-256-GCM encryption, optional password protection, and automatic deletion.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "image": "https://tempest.obliquesuite.com/static/favicons/android-chrome-512x512.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Kimathi Sedegah"
+      }
+    }
+  ]
+}
+</script>
+{% endblock %}
 
 {% block extra_css %}
 <style>
