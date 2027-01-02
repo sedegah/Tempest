@@ -13,6 +13,7 @@
   {% block seo_meta %}{% endblock %}
 
   <link rel="icon" type="image/svg+xml" href="{% static 'favicons/favicon.svg' %}?v=9">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'favicons/android-chrome-192x192.png' %}?v=9">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicons/favicon-32x32.png' %}?v=9">
   <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicons/favicon-16x16.png' %}?v=9">
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicons/apple-touch-icon.png' %}?v=9">
@@ -1706,6 +1707,7 @@
           <h4>Product</h4>
           <a href="{% url 'features' %}">Features</a>
           <a href="{% url 'how_it_works' %}">How it works</a>
+          <a href="https://obliquesuite.com/" target="_blank" rel="noopener">Oblique Suite</a>
         </div>
         <div>
           <h4>Developers</h4>
@@ -1721,7 +1723,7 @@
         </div>
       </div>
       <div class="copyright">
-        <span>&copy; {% now "Y" %} Tempest. Built by Kimathi Sedegah.</span>
+        <span>&copy; {% now "Y" %} Tempest · Part of <a href="https://obliquesuite.com/" target="_blank" rel="noopener">Oblique Suite</a>. Built by Kimathi Sedegah.</span>
         <span><a href="{% url 'contact' %}">Contact</a> &nbsp;·&nbsp; <a href="{% url 'privacy' %}">Privacy</a> &nbsp;·&nbsp; <a href="{% url 'terms' %}">Terms</a></span>
       </div>
     </div>
